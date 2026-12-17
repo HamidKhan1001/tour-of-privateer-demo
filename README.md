@@ -22,6 +22,11 @@ python3 tour.py ./pvtr-bin                        # walk the lessons live in you
 
 No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set to a temporary folder, so your real `~/.privateer` is never touched. `PVTR_*` environment variables are cleared.
 
+## Two layers of checking
+
+1. **`docs_check.py`** (static, safe): finds every `pvtr ...` command in shell code blocks of a docs folder and checks, with `pvtr <cmd> --help`, that the subcommand and every flag exist. On 2026-12-17 it checked 48 command lines in the Privateer site docs and found 0 problems, so the maintainers are keeping commands and flags current. It runs daily in CI against `privateerproj/site` main, and I tested that it fails on deliberately wrong commands. Its limit: it cannot tell whether a command *means* what the docs say.
+2. **`verify.py` and `repro/step6.sh`** (they run the steps): this is what catches a problem the static check cannot, like the one below.
+
 ## A real failure in the current how-to
 
 `repro/step6.sh` follows the site's "Build a plugin" how-to, steps 1 to 6, exactly as written, against a pvtr build from main. On 2026-12-17 it shows two things:
@@ -53,4 +58,5 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 | `tour.py` | The same checks as a guided terminal walkthrough |
 | `build.py`, `template.html` | Build the static page (`index.html`) |
 | `results.json` | Output captured by the last verification run |
+| `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
 | `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |

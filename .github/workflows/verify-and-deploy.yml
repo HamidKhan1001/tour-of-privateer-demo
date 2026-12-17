@@ -28,6 +28,10 @@ jobs:
         with:
           repository: privateerproj/pvtr
           path: pvtr-src
+      - uses: actions/checkout@v4
+        with:
+          repository: privateerproj/site
+          path: site-src
       - uses: actions/setup-go@v5
         with:
           go-version-file: pvtr-src/go.mod
@@ -38,16 +42,20 @@ jobs:
         id: verify
         continue-on-error: true
         run: python3 verify.py ./pvtr-bin --json results.json --commit "$(git -C pvtr-src rev-parse HEAD)"
+      - name: Check every pvtr command in the site docs against the real binary
+        id: docs
+        continue-on-error: true
+        run: python3 docs_check.py ./pvtr-bin site-src/content --json docs-check.json
       - name: Build the page with the captured results
         run: python3 build.py
-      - run: mkdir _site && cp index.html results.json _site/
+      - run: mkdir _site && cp index.html results.json docs-check.json _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
-      - name: Fail the run if any lesson failed (the page above shows which)
-        if: steps.verify.outcome == 'failure'
+      - name: Fail the run if a lesson or a documented command no longer matches pvtr main
+        if: steps.verify.outcome == 'failure' || steps.docs.outcome == 'failure'
         run: |
-          echo "At least one lesson no longer matches pvtr main. See results.json."
+          echo "A lesson (results.json) or a command in the site docs (docs-check.json) no longer matches pvtr main."
           exit 1
