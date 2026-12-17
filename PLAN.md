@@ -10,7 +10,7 @@ The Privateer site already has a first-run tutorial, a "Build a plugin" guide an
 |---|---|---|
 | Build a plugin, step 6 | `--target my-target`, but the generated config defines `myService1` | Reported by Yashika0724 (site#32); fix PR site#33 open |
 | `debug` command | A failed run exits 0 | I opened privateer-sdk#671; fix prepared, waiting for maintainer agreement |
-| Build a plugin, step 1 | Says a generated plugin ships no `go.sum`; it does | Not reported anywhere that I found |
+| Build a plugin, step 1 and the CLI reference | Says a generated plugin ships no `go.sum`; it does (the generator runs `go mod tidy`). Also missing: a git and network prerequisite, and a note that a fresh scaffold reports `Not Run` / `Not implemented` | I listed these in a comment on site#32; the fix is prepared and not yet opened as a PR |
 | First-run tutorial (pvtr#442) | Needed a plugin newer than 0.33.2, which did not exist. The scanner was built on SDK 1.34.1 and `PVTR_VARS_<KEY>` arrived in 1.35.0 | Fixed in scanner 0.34.0 |
 | `init`, `doctor`, `config validate` (added Dec 10) | Not mentioned on the site's main branch | site#35 (open, by another contributor) covers `init` and `config validate` |
 | Lesson 6 of my prototype | `pvtr run` with no config changed from exit 5 to exit 4 between my builds of Dec 16 and Dec 17 | Caught by the check; lesson updated |
