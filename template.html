@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour of Privateer (prototype)</title>
+<style>
+  :root { --bg:#fafaf7; --ink:#1c1c1a; --mute:#5f5f58; --line:#dcdcd3; --acc:#0b5d8f; --ok:#1a7f4b; --code:#14181c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  header { border-bottom:1px solid var(--line); padding:14px 20px; display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header b { font-size:18px; } header span { color:var(--mute); font-size:14px; }
+  .badge { margin-left:auto; font-size:12px; color:var(--ok); border:1px solid var(--ok); padding:2px 8px; border-radius:12px; }
+  main { display:grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 56px); }
+  nav { border-right:1px solid var(--line); padding:16px; }
+  nav h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px; }
+  nav button { display:block; width:100%; text-align:left; background:none; border:0; padding:8px 10px; border-radius:6px; cursor:pointer; font:inherit; color:var(--ink); }
+  nav button[aria-current="step"] { background:#e8f1f7; color:var(--acc); font-weight:600; }
+  nav button .tick { color:var(--ok); margin-right:6px; visibility:hidden; } nav button.done .tick { visibility:visible; }
+  section { padding:28px 36px; max-width:760px; }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-bottom:22px; } .bar i { display:block; height:100%; background:var(--acc); border-radius:2px; transition:width .2s; }
+  h1 { font-size:24px; margin:0 0 6px; } .idea { color:var(--mute); margin:0 0 18px; }
+  .cmd { position:relative; background:var(--code); color:#e8e8e2; padding:14px 90px 14px 16px; border-radius:8px; font:14px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; }
+  .cmd button { position:absolute; top:8px; right:8px; background:#2b323a; color:#e8e8e2; border:0; border-radius:5px; padding:4px 10px; cursor:pointer; font:12px system-ui; }
+  .label { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:20px 0 6px; }
+  .out { background:#eef0ec; border:1px solid var(--line); padding:12px 16px; border-radius:8px; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; }
+  .real { border:1px solid var(--ok); border-radius:8px; margin-top:20px; overflow:hidden; }
+  .real .hd { background:#e6f3ec; color:var(--ok); font-size:12px; padding:6px 12px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .real .hd.bad { background:#fbeaea; color:#a12727; }
+  .real pre { margin:0; padding:12px 16px; background:#fff; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; max-height:320px; overflow:auto; }
+  .note { border-left:3px solid var(--acc); padding:4px 12px; margin:20px 0; color:var(--mute); }
+  .row { display:flex; gap:10px; margin-top:26px; }
+  .row button { font:inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .row .primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  footer { color:var(--mute); font-size:13px; padding:0 36px 24px; max-width:760px; }
+  @media (max-width:700px){ main{grid-template-columns:1fr} nav{border-right:0;border-bottom:1px solid var(--line)} section{padding:20px} }
+</style>
+</head>
+<body>
+<header>
+  <b>Tour of Privateer</b><span id="topic"></span>
+  <span class="badge" id="badge">prototype</span>
+</header>
+<main>
+  <nav aria-label="Lessons"><h2>Lessons</h2><div id="nav"></div></nav>
+  <div>
+    <section id="lesson" aria-live="polite"></section>
+    <footer>The green box under each lesson is the real output of running that command with a real pvtr build, captured by <code>verify.py</code> in a throwaway home folder. A scheduled CI job rebuilds pvtr from main and redoes this, so a lesson that stops matching the tool fails a check instead of reaching a learner.</footer>
+  </div>
+</main>
+<script>
+const DATA = __LESSONS__;
+const done = new Set(JSON.parse(localStorage.getItem('tour-done') || '[]'));
+let i = 0;
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function realPanel(l) {
+  const R = DATA.results && DATA.results.lessons.find(r => r.id === l.id);
+  if (!R) return '<div class="real"><div class="hd bad"><span>No captured run is bundled with this copy of the page.</span></div></div>';
+  const meta = `pvtr ${esc(DATA.results.pvtr_version)}${DATA.results.pvtr_commit ? ' @ ' + esc(DATA.results.pvtr_commit.slice(0, 7)) : ''} &middot; ${esc(DATA.results.checked_at)}`;
+  return `<div class="label">What pvtr actually printed</div>
+    <div class="real"><div class="hd ${R.pass ? '' : 'bad'}"><span>${R.pass ? '&#10003; check passed' : '&#10007; check FAILED: ' + esc(R.problems.join('; '))} &middot; exit code ${R.exit}</span><span>${meta}</span></div>
+    <pre>${esc(R.output || '(no output)')}</pre></div>`;
+}
+function badge() {
+  const r = DATA.results, b = $('#badge');
+  if (!r) return;
+  b.textContent = `${r.passed} of ${r.total} lessons verified against real pvtr ${r.pvtr_commit ? '@ ' + r.pvtr_commit.slice(0, 7) + ' ' : ''}(${r.checked_at})`;
+  if (r.passed !== r.total) { b.style.color = '#a12727'; b.style.borderColor = '#a12727'; }
+}
+function nav() {
+  $('#nav').innerHTML = DATA.lessons.map((l, n) =>
+    `<button data-n="${n}" class="${done.has(l.id) ? 'done' : ''}" ${n === i ? 'aria-current="step"' : ''}><span class="tick">&#10003;</span>${n + 1}. ${esc(l.title)}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { i = +b.dataset.n; render(); });
+}
+function render() {
+  const l = DATA.lessons[i];
+  $('#topic').textContent = DATA.topic;
+  $('#lesson').innerHTML = `
+    <div class="bar"><i style="width:${(done.size / DATA.lessons.length) * 100}%"></i></div>
+    <h1>${i + 1}. ${esc(l.title)}</h1>
+    <p class="idea">${esc(l.idea)}</p>
+    <p>${esc(l.text)}</p>
+    ${l.setup ? `<div class="label">First, in an empty folder</div><div class="cmd">${esc(l.setup)}<button data-c="${i}s">Copy</button></div>` : ''}
+    <div class="label">Run</div>
+    <div class="cmd">${esc(l.command)}<button data-c="${i}">Copy</button></div>
+    <div class="label">You should see</div>
+    <div class="out">${esc(l.expected_output)}</div>
+    ${realPanel(l)}
+    <div class="note">${esc(l.note)}</div>
+    <div class="row">
+      <button id="prev" ${i === 0 ? 'disabled' : ''}>Back</button>
+      <button id="next" class="primary">${i === DATA.lessons.length - 1 ? 'Finish' : 'I got it, next'}</button>
+    </div>`;
+  document.querySelectorAll('.cmd button').forEach(b => b.onclick = () => {
+    const t = b.dataset.c.endsWith('s') ? l.setup : l.command;
+    navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+  });
+  $('#prev').onclick = () => { i--; render(); };
+  $('#next').onclick = () => {
+    done.add(l.id); localStorage.setItem('tour-done', JSON.stringify([...done]));
+    if (i < DATA.lessons.length - 1) i++; render();
+  };
+  nav();
+}
+badge();
+render();
+</script>
+</body>
+</html>

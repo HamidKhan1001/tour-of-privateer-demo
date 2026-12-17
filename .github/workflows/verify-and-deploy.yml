@@ -1,0 +1,53 @@
+name: Verify lessons against pvtr main and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"   # daily: rebuild pvtr from main and re-check every lesson
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: privateerproj/pvtr
+          path: pvtr-src
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: pvtr-src/go.mod
+          cache: false
+      - name: Build pvtr from main
+        run: cd pvtr-src && go build -o ../pvtr-bin .
+      - name: Run every lesson against the real binary
+        id: verify
+        continue-on-error: true
+        run: python3 verify.py ./pvtr-bin --json results.json --commit "$(git -C pvtr-src rev-parse HEAD)"
+      - name: Build the page with the captured results
+        run: python3 build.py
+      - run: mkdir _site && cp index.html results.json _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Fail the run if any lesson failed (the page above shows which)
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "At least one lesson no longer matches pvtr main. See results.json."
+          exit 1

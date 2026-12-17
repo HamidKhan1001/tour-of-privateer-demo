@@ -1,0 +1,51 @@
+{
+ "checked_at": "2026-12-17 12:02 UTC",
+ "pvtr_version": "edge",
+ "pvtr_commit": "8a19372",
+ "passed": 6,
+ "total": 6,
+ "lessons": [
+  {
+   "id": "version",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "edge"
+  },
+  {
+   "id": "info",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "Plugin:    openssf/github-repo\nHub:       https://hub.grc.store\nLatest:    0.34.0\nSigner:    \"keyless:https://token.actions.githubusercontent.com#https://github.com/ossf/pvtr-github-repo-scanner/.github/workflows/publish-plugin.yaml\"\n\nVERSION SIGNED INSTALLED\n0.34.0  yes    no\n0.33.2  yes    no\n0.33.0  yes    no\n0.32.2  yes    no\n0.32.1  yes    no\n0.32.0  yes    no\n0.31.0  yes    no\n0.29.0  yes    no\n\nNot installed. Install it with: pvtr install openssf/github-repo"
+  },
+  {
+   "id": "doctor",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "pvtr edge\n\n[ok]   pvtr            <tmp>/bin/pvtr\n[warn] config          no config file found\n                       fix: pvtr run needs one: pass --config, or create ./config.yml or ~/.privateer/config.yml\n[warn] binaries-path   <tmp>/home/.privateer/bin does not exist yet\n                       fix: it is created on the first pvtr install\n[warn] plugins         no plugins installed\n                       fix: install one with: pvtr install <namespace>/<plugin_id>\n[skip] plugin-binaries skipped (no plugins installed)\n[ok]   write-directory evaluation_results (created on the first run)\n[skip] hub             skipped (--offline)\n\n2 ok, 3 warnings, 0 failed, 2 skipped."
+  },
+  {
+   "id": "init",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "Wrote config.yml with 1 target: github-repo\nNext steps:\n  - Install the requested plugin: pvtr install openssf/github-repo\n  - Add the vars each plugin needs; see its README.\n  - Check it: pvtr config validate\n  - Run: pvtr run\n# pvtr config written by `pvtr init`.\n# Run it with: pvtr run\n\n# Each entry names one thing to evaluate and the plugin that evaluates it.\n# Results are written under the entry's name.\ntargets:\n  github-repo:\n    plugin: openssf/github-repo\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\n    # Vars are defined by each plugin; see its README.\n    # Don't commit a config that holds a token.\n    vars: {}"
+  },
+  {
+   "id": "validate",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "Config: /private<tmp>/work/config.yml\nerror: targets.github-repo: plugin openssf/github-repo is not installed in <tmp>/home/.privateer/bin; install it with: pvtr install openssf/github-repo\n1 error, 0 warnings.\nexit code: 1\nError: config is not valid: 1 error"
+  },
+  {
+   "id": "run-no-config",
+   "pass": true,
+   "exit": 0,
+   "problems": [],
+   "output": "exit code: 4\nError: no config file found: pass --config, or create ./config.yml or ~/.privateer/config.yml; pvtr init writes a starter one"
+  }
+ ]
+}

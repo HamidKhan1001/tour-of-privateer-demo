@@ -1,0 +1,93 @@
+{
+  "title": "Tour of Privateer (prototype)",
+  "topic": "Topic 1: Run plugins with the CLI",
+  "lessons": [
+    {
+      "id": "version",
+      "title": "Is pvtr installed?",
+      "idea": "pvtr is one binary. Everything else it does, it does through plugins.",
+      "text": "Check that pvtr is on your path.",
+      "command": "pvtr version",
+      "expected_exit": 0,
+      "expected_contains": [],
+      "expected_output": "<a version number>",
+      "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'."
+    },
+    {
+      "id": "info",
+      "title": "Look up a plugin",
+      "idea": "Plugins are published on grc.store. pvtr can show you one before you install it.",
+      "text": "Ask pvtr about the GitHub repo scanner. It shows the latest version and who signed it. Nothing is installed.",
+      "command": "pvtr info openssf/github-repo",
+      "expected_exit": 0,
+      "expected_contains": [
+        "Plugin:    openssf/github-repo",
+        "Latest:",
+        "Signer:"
+      ],
+      "expected_output": "Plugin:    openssf/github-repo\nHub:       https://hub.grc.store\nLatest:    <version>\nSigner:    \"keyless:https://token.actions.githubusercontent.com#...\"",
+      "note": "Needs network access to grc.store. The versions you see will be newer."
+    },
+    {
+      "id": "doctor",
+      "title": "Ask pvtr what is missing",
+      "idea": "pvtr doctor checks your setup and tells you the fix for each problem. It changes nothing.",
+      "text": "Run the checks. On a fresh machine you'll see a few warnings. Each one comes with its fix.",
+      "command": "pvtr doctor --offline",
+      "expected_exit": 0,
+      "expected_contains": [
+        "[warn] config",
+        "no config file found",
+        "fix:"
+      ],
+      "expected_output": "[warn] config          no config file found\n                       fix: pvtr run needs one: pass --config, or create ./config.yml or ~/.privateer/config.yml\n...\n2 ok, 3 warnings, 0 failed, 2 skipped.",
+      "note": "A warning won't stop pvtr from working. A failed check makes pvtr doctor exit 1, so you can use it as a CI step."
+    },
+    {
+      "id": "init",
+      "title": "Write a starter config",
+      "idea": "A run needs a config that names a plugin and a policy. pvtr init writes a first one for you.",
+      "text": "Create config.yml for the GitHub repo scanner. Then read it: each target names one plugin and the policy to check against.",
+      "command": "pvtr init --plugin openssf/github-repo --catalog osps-baseline --applicability maturity-1 && cat config.yml",
+      "expected_exit": 0,
+      "expected_contains": [
+        "Wrote config.yml with 1 target",
+        "plugin: openssf/github-repo",
+        "catalogs: [osps-baseline]"
+      ],
+      "expected_output": "Wrote config.yml with 1 target: github-repo\nNext steps: ...\ntargets:\n  github-repo:\n    plugin: openssf/github-repo\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\n    vars: {}",
+      "note": "pvtr init never overwrites an existing file unless you pass --force."
+    },
+    {
+      "id": "validate",
+      "title": "Check the config before you run it",
+      "idea": "pvtr config validate reports every problem in a config without running anything.",
+      "text": "You wrote a config for a plugin you haven't installed yet. Validate it and read the error. It tells you the command that fixes it.",
+      "setup": "pvtr init --plugin openssf/github-repo --catalog osps-baseline --applicability maturity-1",
+      "command": "pvtr config validate; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "is not installed",
+        "pvtr install openssf/github-repo",
+        "exit code: 1"
+      ],
+      "expected_output": "error: targets.github-repo: plugin openssf/github-repo is not installed in ...; install it with: pvtr install openssf/github-repo\n1 error, 0 warnings.\nexit code: 1",
+      "note": "Exit code 1 here means the config has an error. The next lesson shows a different one."
+    },
+    {
+      "id": "run-no-config",
+      "title": "What happens with no config",
+      "idea": "pvtr will not guess what to scan. Without a config it stops and tells you how to get one.",
+      "text": "In an empty folder, run pvtr with no config. It refuses, and the error names the fix.",
+      "command": "pvtr run; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "no config file found",
+        "pvtr init",
+        "exit code: 4"
+      ],
+      "expected_output": "Error: no config file found: pass --config, or create ./config.yml or ~/.privateer/config.yml; pvtr init writes a starter one\nexit code: 4",
+      "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section. (This lesson used to print exit 5 with a different message. A pvtr change on 2026-12-16 altered it, and the check below caught it.)"
+    }
+  ]
+}
