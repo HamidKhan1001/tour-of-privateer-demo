@@ -22,6 +22,21 @@ python3 tour.py ./pvtr-bin                        # walk the lessons live in you
 
 No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set to a temporary folder, so your real `~/.privateer` is never touched. `PVTR_*` environment variables are cleared.
 
+## A real failure in the current how-to
+
+`repro/step6.sh` follows the site's "Build a plugin" how-to, steps 1 to 6, exactly as written, against a pvtr build from main. On 2026-12-17 it shows two things:
+
+1. Step 6 uses `--target my-target`, but the generated config defines `myService1`. The command fails with `target "my-target" is not defined under services`.
+2. That failed run **exits 0**, so a CI job would report success. (In the SDK, `debugCommand` prints the error and returns normally. I have a fix prepared but not yet submitted.)
+
+The how-to also says a generated plugin "ships no go.sum", and it does ship one.
+
+```bash
+repro/step6.sh ./pvtr-bin ./pvtr/test/data/OSPS_Baseline_2026_02.yaml   # needs Go and network; first run takes a minute or two
+```
+
+This is the kind of mistake the lesson checks are meant to catch before a beginner does. Other contributors have open PRs against the same how-to (privateerproj/site #33, #34, #35), so I am not claiming these are unknown. I am showing that they can be found by running the steps and not by reading them.
+
 ## What this is not
 
 - It does not run commands for you in the browser. Learners run them in their own terminal, and the page tells them what they should see.
@@ -38,3 +53,4 @@ No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set
 | `tour.py` | The same checks as a guided terminal walkthrough |
 | `build.py`, `template.html` | Build the static page (`index.html`) |
 | `results.json` | Output captured by the last verification run |
+| `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |
