@@ -8,7 +8,7 @@ An interactive tutorial for the [Privateer](https://github.com/privateerproj) `p
 
 Every lesson is a real `pvtr` command with a stated exit code and expected output. The green box under each lesson is not text I typed. It is the output captured from running that command with a `pvtr` binary built from `privateerproj/pvtr` main, in a throwaway home folder, with the commit and time shown above it.
 
-A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and republishes the page. If `pvtr` changes and a lesson stops matching, the run fails and the page shows the lesson in red, so the tutorial finds out before a learner does. This already happened once while I was building it: on 2026-12-16 a pvtr change turned "run with no config" from exit 5 into exit 4 with a new message. The check failed, I rewrote the lesson, and the lesson's note records the change.
+A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and republishes the page. If `pvtr` changes and a lesson stops matching, the run fails and the page shows the lesson in red, so the tutorial finds out before a learner does. This already happened once while I was building it: between my pvtr builds of 2026-12-16 and 2026-12-17, "run with no config" changed from exit 5 to exit 4 with a new message (I did not track down which commit). The check failed, I rewrote the lesson, and the lesson's note records the change.
 
 ## Run it yourself
 

@@ -87,7 +87,7 @@
         "exit code: 4"
       ],
       "expected_output": "Error: no config file found: pass --config, or create ./config.yml or ~/.privateer/config.yml; pvtr init writes a starter one\nexit code: 4",
-      "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section. (This lesson used to print exit 5 with a different message. A pvtr change on 2026-12-16 altered it, and the check below caught it.)"
+      "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section. (This lesson used to print exit 5 with a different message. A change in pvtr main between my builds of 2026-12-16 and 2026-12-17 altered it, and the check caught it.)"
     }
   ]
 }
