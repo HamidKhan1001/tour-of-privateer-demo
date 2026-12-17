@@ -32,7 +32,7 @@ No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set
 `repro/step6.sh` follows the site's "Build a plugin" how-to, steps 1 to 6, exactly as written, against a pvtr build from main. On 2026-12-17 it shows two things:
 
 1. Step 6 uses `--target my-target`, but the generated config defines `myService1`. The command fails with `target "my-target" is not defined under services`.
-2. That failed run **exits 0**, so a CI job would report success. (In the SDK, `debugCommand` prints the error and returns normally. I have a fix prepared but not yet submitted.)
+2. That failed run **exits 0**, so a CI job would report success. (In the SDK, `debugCommand` prints the error and returns normally. Reported in [privateer-sdk#671](https://github.com/privateerproj/privateer-sdk/issues/671); I have a small fix on a branch and will open a PR once the maintainers agree.)
 
 The how-to also says a generated plugin "ships no go.sum", and it does ship one.
 
