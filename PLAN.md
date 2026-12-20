@@ -17,6 +17,8 @@ The Privateer site already has a first-run tutorial, a "Build a plugin" guide an
 
 A static check (`docs_check.py`) found no wrong commands or flags among the 48 `pvtr` commands in the site docs on 2026-12-17. The problems above are ones where the command exists but means something different, which only running the steps finds.
 
+**Version data.** `version_matrix.py` tests every documented `pvtr` line against four release builds (v0.24.3 to v0.27.0). Results are in [version-matrix.md](version-matrix.md): 47 of 48 lines work in every release, `pvtr info` needs 0.26.0, and 8 of the 19 commands in v0.27.0 (init, config, doctor, outdated, search, uninstall, verify, update) are never mentioned. This is the data behind a "since vX" tag on each docs line.
+
 ## 3. Topic 1 draft: run plugins with the CLI (about 11 steps)
 version, info, doctor, init, install a plugin, validate, set a variable (token from the environment), run, read the results file, read one control, exit codes. Then a last step that runs it in GitHub Actions. The first six already exist in the prototype and pass.
 

@@ -59,4 +59,5 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 | `build.py`, `template.html` | Build the static page (`index.html`) |
 | `results.json` | Output captured by the last verification run |
 | `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
+| `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |
 | `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |
