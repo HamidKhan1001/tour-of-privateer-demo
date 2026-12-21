@@ -60,4 +60,5 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 | `results.json` | Output captured by the last verification run |
 | `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
 | `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |
+| `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
 | `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |

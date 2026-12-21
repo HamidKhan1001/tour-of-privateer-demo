@@ -1,0 +1,39 @@
+title: README Demo Catalog
+metadata:
+  id: readme-demo
+  type: ControlCatalog
+  gemara-version: v1.0.0
+  description: |
+    A one-requirement catalog for the Tour of Privateer. It exists so a beginner can run a plugin
+    that needs no token and no cloud account, see a failed result, fix it, and see it pass.
+  author:
+    id: tour-of-privateer
+    name: Tour of Privateer (unofficial)
+    type: Human
+  applicability-groups:
+    - id: basic
+      title: Basic
+      description: any folder
+  draft: true
+controls:
+  - id: DEMO-DOC-01
+    title: |
+      Provide a README
+    objective: |
+      Give anyone who opens the folder a first place to learn what it is.
+    group: DOC
+    assessment-requirements:
+      - id: DEMO-DOC-01.01
+        text: |
+          The target folder MUST contain a file named README.md.
+        applicability:
+          - basic
+        recommendation: |
+          Create a README.md in the folder and describe what the project does.
+        state: Active
+    state: Active
+groups:
+  - id: DOC
+    title: Documentation
+    description: |
+      Documentation controls check that a project explains itself.
