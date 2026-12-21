@@ -14,13 +14,16 @@ The Privateer site already has a first-run tutorial, a "Build a plugin" guide an
 | First-run tutorial (pvtr#442) | Needed a plugin newer than 0.33.2, which did not exist. The scanner was built on SDK 1.34.1 and `PVTR_VARS_<KEY>` arrived in 1.35.0 | Fixed in scanner 0.34.0 |
 | `init`, `doctor`, `config validate` (added Dec 10) | Not mentioned on the site's main branch | site#35 (open, by another contributor) covers `init` and `config validate` |
 | Lesson 6 of my prototype | `pvtr run` with no config changed from exit 5 to exit 4 between my builds of Dec 16 and Dec 17 | Caught by the check; lesson updated |
+| `pvtr run` exit codes | The only list was a comment in a test script, and it stopped at 4. Two rows of my first draft went stale as main changed | Documented in pvtr#407, merged on 2026-12-21 (issue #707) |
+| `--silent` on `pvtr run` | Both the controlling-output page and the CLI reference say it suppresses output; in v0.26.0 and v0.27.0 it does nothing | Fix PR site#44 open |
+| Exit codes for a plugin that is not installed | `uninstall` and `verify` exit 1, `outdated` and `update` exit 4 | Reported as pvtr#708, no reply yet |
 
 A static check (`docs_check.py`) found no wrong commands or flags among the 48 `pvtr` commands in the site docs on 2026-12-17. The problems above are ones where the command exists but means something different, which only running the steps finds.
 
 **Version data.** `version_matrix.py` tests every documented `pvtr` line against four release builds (v0.24.3 to v0.27.0). Results are in [version-matrix.md](version-matrix.md): 47 of 48 lines work in every release, `pvtr info` needs 0.26.0, and 8 of the 19 commands in v0.27.0 (init, config, doctor, outdated, search, uninstall, verify, update) are never mentioned. This is the data behind a "since vX" tag on each docs line.
 
 ## 3. Topic 1 draft: run plugins with the CLI (about 11 steps)
-version, info, doctor, init, install a plugin, validate, set a variable (token from the environment), run, read the results file, read one control, exit codes. Then a last step that runs it in GitHub Actions. The first six already exist in the prototype and pass.
+version, info, doctor, init, install a plugin, validate, set a variable (token from the environment), run, read the results file, read one control, exit codes. Then a last step that runs it in GitHub Actions. The first six already exist in the prototype and pass. The first real result needs a GitHub token, so a no-token option is also worth having: `readme-check/` is a tiny plugin that fails with no `README.md` and passes once you create one (idea from Harsh Popat in the Privateer Slack).
 
 ## 4. Topic 2 draft: build plugins with the SDK (about 13 steps)
 generate-plugin, build the scaffold, read the layout, write the loader, write one step, bind it, return the right result for missing data, a table test, debug mode, install --local, run under pvtr, declare a catalog by coordinate, publish overview. The guide has all of this today. The work is splitting it into single ideas and checking each one.
