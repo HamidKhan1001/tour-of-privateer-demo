@@ -1,22 +1,26 @@
 # Tour of Privateer: plan
 
-Written for my LFX Mentorship application (Privateer Mentorship Project: Tutorial Platform). Everything under "What I found" was reproduced against a pvtr build from main between 2026-12-06 and 2026-12-17.
+Written for my LFX Mentorship application (Privateer Mentorship Project: Tutorial Platform). Everything under "What I found" was reproduced against a pvtr build from main between 2026-12-06 and 2026-12-23.
 
 ## 1. Where things stand
 The Privateer site already has a first-run tutorial, a "Build a plugin" guide and a reference section. What is missing is a guided path with one idea per step and checkpoints, and a way to keep it correct as pvtr changes.
+
+The site follows the Diátaxis layout (`tutorials/`, `how-to/`, `reference/`, `explanation/`), and `tutorials/` holds one page today, `first-run.md`. The Tour extends that section: each topic is a tutorial in the same style, and `first-run.md` stays the first stop.
 
 ## 2. What I found
 | Where | Problem | Status |
 |---|---|---|
 | Build a plugin, step 6 | `--target my-target`, but the generated config defines `myService1` | Reported by Yashika0724 (site#32); fix PR site#33 open |
-| `debug` command | A failed run exits 0 | I opened privateer-sdk#671; fix prepared, waiting for maintainer agreement |
-| Build a plugin, step 1 and the CLI reference | Says a generated plugin ships no `go.sum`; it does (the generator runs `go mod tidy`). Also missing: a git and network prerequisite, and a note that a fresh scaffold reports `Not Run` / `Not implemented` | I listed these in a comment on site#32; the fix is prepared and not yet opened as a PR |
+| `debug` command | A failed run exits 0 | privateer-sdk#671. A maintainer pointed to the open draft #328, which already changes this path. I tried #328 on current main: it makes `debug` exit 1 on a failed check and 3 on an error, but it no longer compiles after a rebase (a missing `os` import) |
+| Build a plugin, step 1 and the CLI reference | Says a generated plugin ships no `go.sum`; it does (the generator runs `go mod tidy`). Also missing: a git and network prerequisite, and a note that a fresh scaffold reports `Not Run` / `Not implemented` | I listed these in a comment on site#32; fix PR site#45 open |
 | First-run tutorial (pvtr#442) | Needed a plugin newer than 0.33.2, which did not exist. The scanner was built on SDK 1.34.1 and `PVTR_VARS_<KEY>` arrived in 1.35.0 | Fixed in scanner 0.34.0 |
 | `init`, `doctor`, `config validate` (added Dec 10) | Not mentioned on the site's main branch | site#35 (open, by another contributor) covers `init` and `config validate` |
 | Lesson 6 of my prototype | `pvtr run` with no config changed from exit 5 to exit 4 between my builds of Dec 16 and Dec 17 | Caught by the check; lesson updated |
 | `pvtr run` exit codes | The only list was a comment in a test script, and it stopped at 4. Two rows of my first draft went stale as main changed | Documented in pvtr#407, merged on 2026-12-21 (issue #707) |
 | `--silent` on `pvtr run` | Both the controlling-output page and the CLI reference say it suppresses output; in v0.26.0 and v0.27.0 it does nothing | Fix PR site#44 open |
-| Exit codes for a plugin that is not installed | `uninstall` and `verify` exit 1, `outdated` and `update` exit 4 | Reported as pvtr#708, no reply yet |
+| Exit codes for a plugin that is not installed | `uninstall` and `verify` exit 1, `outdated` and `update` exit 4 | Reported as pvtr#708; a maintainer moved it to the SDK. Fixed in privateer-sdk#703 (issue #702), merged on 2026-12-21: both now exit 4 |
+| `install` and `uninstall` usage mistakes | `install` with no coordinate, `install not-a-coordinate`, `uninstall acme/missing@` and a few more exit 1, while `info` and `outdated` exit 4 for the same kind of mistake | Reported as privateer-sdk#712, waiting for maintainer agreement |
+| `--test-suites` / `-t` and the `test-suites` config key | The CLI reference, the configuration reference and the glossary describe them as choosing which suites run. In v0.27.0 and main the flag is deprecated and does nothing, and the config key is ignored (a failing check still fails with `test-suites: ["no-such-suite"]`) | Found on 2026-12-23, not yet reported |
 
 A static check (`docs_check.py`) found no wrong commands or flags among the 48 `pvtr` commands in the site docs on 2026-12-17. The problems above are ones where the command exists but means something different, which only running the steps finds.
 
