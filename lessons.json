@@ -88,6 +88,71 @@
       ],
       "expected_output": "Error: no config file found: pass --config, or create ./config.yml or ~/.privateer/config.yml; pvtr init writes a starter one\nexit code: 4",
       "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section. (This lesson used to print exit 5 with a different message. A change in pvtr main between my builds of 2026-12-16 and 2026-12-17 altered it, and the check caught it.)"
+    },
+    {
+      "id": "install-scanner",
+      "title": "Install the real scanner",
+      "idea": "Plugins do the checking. You install one from grc.store, and pvtr verifies who signed it.",
+      "text": "Install the GitHub repo scanner, then list your plugins. This is the plugin the first-run tutorial on the site uses.",
+      "command": "pvtr install openssf/github-repo && pvtr list",
+      "expected_exit": 0,
+      "expected_contains": [
+        "Successfully installed openssf/github-repo",
+        "| openssf/github-repo",
+        "true"
+      ],
+      "expected_output": "Resolving openssf/github-repo on grc.store ...\nPulling openssf/github-repo:<version> from oci.grc.store...\nSuccessfully installed openssf/github-repo:<version> (signed by keyless:https://token.actions.githubusercontent.com#...)\n| Plugin                | Version   | Installed  | In Current Config  |\n| openssf/github-repo   | <version> | true       | false              |",
+      "note": "Lines starting with 'Note:' about catalogs can follow the install line. The plugin carries its own copy of the catalogs, so you can ignore them. Needs network access to grc.store."
+    },
+    {
+      "id": "run-no-token",
+      "title": "What the scanner needs: a token",
+      "idea": "The GitHub scanner reads your repository through the GitHub API, so it needs a token. pvtr stops before it checks anything and says what is missing.",
+      "text": "Here is a config for the scanner, with no token. Run it and read the error. The tour never asks for your token; the next two lessons show a first result without one.",
+      "prep": "pvtr install openssf/github-repo",
+      "setup": "cat > config.yml <<'EOF'\ntargets:\n  my-repo:\n    plugin: openssf/github-repo\n    vars:\n      owner: octocat\n      repo: Hello-World\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\nEOF",
+      "command": "pvtr run; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "missing required variables: [token]",
+        "exit code: 3"
+      ],
+      "expected_output": "[ERROR] Error from my-repo: plugin my-repo: failed to setup config: missing required variables: [token]+mob10: privateer plugin runtime error\nexit code: 3",
+      "note": "To run it for real, pass your own token on the same command: PVTR_VARS_TOKEN=<your token> pvtr run. The first-run tutorial on the site shows how. A token GitHub rejects gives 401 Bad credentials, also exit 3. In both cases the results folder holds only the .log file, with no .yaml result."
+    },
+    {
+      "id": "readme-fail",
+      "title": "A first result, with no token: a failing check",
+      "idea": "A plugin is a small program with its own checks. This one asks one question: does the folder have a README.md?",
+      "text": "This repo has a tiny plugin in its readme-check folder. Build it once with: go build -o readme-check ./readme-check, then install it with: pvtr install --local ./readme-check. Then point a config at a folder with no README and run it.",
+      "prep": "cp \"$READMECHECK_BIN\" ./readme-check && pvtr install --local ./readme-check",
+      "setup": "mkdir my-project\ncat > config.yml <<'EOF'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\nEOF",
+      "command": "pvtr run -l info; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "DEMO-DOC-01.01: no README.md",
+        "1 Failed",
+        "exit code: 1"
+      ],
+      "expected_output": "[ERROR] DEMO-DOC-01.01: no README.md in ./my-project. Create one, then run again.\n[ERROR] > my-project_readme-demo: 0 Passed, 0 Warnings, 1 Failed, 0 Not Applicable, 1 Possible\n[WARN]  Unexpected exit from my-project with no error or success\nexit code: 1",
+      "note": "Exit code 1 means a requirement failed. The 'Unexpected exit' warning is a known wording problem in the SDK (privateer-sdk#311); it does not mean the plugin broke."
+    },
+    {
+      "id": "readme-pass",
+      "title": "Fix it and run again",
+      "idea": "A failing result tells you what to change. Change it, run again, and the same check passes.",
+      "text": "Create the README the check asked for, then run it again.",
+      "prep": "cp \"$READMECHECK_BIN\" ./readme-check && pvtr install --local ./readme-check",
+      "setup": "mkdir my-project\ncat > config.yml <<'EOF'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\nEOF",
+      "command": "echo \"# My project\" > my-project/README.md && pvtr run -l info; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "DEMO-DOC-01.01: found my-project/README.md",
+        "1 Passed",
+        "exit code: 0"
+      ],
+      "expected_output": "[INFO]  DEMO-DOC-01.01: found my-project/README.md\n[INFO]  > my-project_readme-demo: 1 Passed, 0 Warnings, 0 Failed, 0 Not Applicable, 1 Possible\n[INFO]  Plugin for my-project completed successfully\nexit code: 0",
+      "note": "The setup box above repeats the config so this lesson works on its own. In the lesson before, you ran the same config without the README."
     }
   ]
 }

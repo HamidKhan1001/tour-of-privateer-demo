@@ -8,6 +8,7 @@ Nothing is faked: if pvtr changes, a lesson turns red.
 usage: tour.py <path-to-pvtr-binary> [--auto]     (--auto = no pauses)
 """
 import json, os, subprocess, sys, tempfile, time
+from plugin import needs_plugin, readme_check_bin
 
 args = [a for a in sys.argv[1:] if a != "--auto"]
 auto = "--auto" in sys.argv
@@ -31,6 +32,11 @@ print(f"\n{B}Tour of Privateer{X}  {D}{data['topic']}{X}\n")
 v = subprocess.run([binary, "version"], capture_output=True, text=True).stdout.strip()
 print(f"{D}real pvtr binary: {binary}  (version: {v}){X}\n")
 ok = 0
+plugin_bin = None
+if needs_plugin(data["lessons"]):
+    print(f"{D}building the readme-check plugin once (needs Go)...{X}")
+    try: plugin_bin = readme_check_bin(here)
+    except RuntimeError as e: print(R + str(e) + X + "  (the readme-check lessons will fail)")
 with tempfile.TemporaryDirectory() as d:
     home, work, bindir = (os.path.join(d, x) for x in ("home", "work", "bin"))
     for p in (home, work, bindir): os.mkdir(p)
@@ -41,14 +47,16 @@ with tempfile.TemporaryDirectory() as d:
         # every lesson starts in a fresh empty folder, as its text says (same as verify.py)
         work = os.path.join(d, f"work{n}"); os.mkdir(work)
         print(f"{B}{n}. {l['title']}{X}\n   {l['idea']}\n   {l['text']}\n")
+        if plugin_bin: env["READMECHECK_BIN"] = plugin_bin
+        if l.get("prep"): subprocess.run(l["prep"], shell=True, cwd=work, env=env, capture_output=True)
         if l.get("setup"): subprocess.run(l["setup"], shell=True, cwd=work, env=env, capture_output=True)
         sys.stdout.write(f"{C}$ {X}"); typed(l["command"]); pause()
-        p = subprocess.run(l["command"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=120)
-        out = (p.stdout + p.stderr).replace(d, "<tmp>").rstrip()
+        p = subprocess.run(l["command"], shell=True, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
+        out = p.stdout.replace(d, "<tmp>").rstrip()
         print("\n".join("   " + line for line in out.splitlines()[:22]))
         if len(out.splitlines()) > 22: print(D + "   ... (output shortened)" + X)
         bad = [f"exit {p.returncode}, wanted {l['expected_exit']}"] if p.returncode != l["expected_exit"] else []
-        bad += [f"missing {w!r}" for w in l["expected_contains"] if w not in (p.stdout + p.stderr)]
+        bad += [f"missing {w!r}" for w in l["expected_contains"] if w not in p.stdout]
         ok += not bad
         print(f"\n   {G + 'PASS' if not bad else R + 'FAIL ' + '; '.join(bad)}{X}  {D}(checked against the lesson){X}\n")
         pause("  press Enter for the next lesson ")

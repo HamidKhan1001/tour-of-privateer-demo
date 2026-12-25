@@ -11,6 +11,7 @@ With --json, the real output of every lesson is saved too, so the tour page
 can show what pvtr actually printed, not what the lesson author typed.
 """
 import datetime, json, os, re, subprocess, sys, tempfile
+from plugin import needs_plugin, readme_check_bin
 
 args = sys.argv[1:]
 def opt(name):
@@ -24,6 +25,13 @@ results = []
 here = os.path.dirname(os.path.abspath(__file__))
 lessons = json.load(open(os.path.join(here, "lessons.json")))["lessons"]
 
+plugin_bin, plugin_err = None, None
+if needs_plugin(lessons):
+    try:
+        plugin_bin = readme_check_bin(here)
+    except RuntimeError as e:
+        plugin_err = str(e)
+
 failed = 0
 for n, l in enumerate(lessons, 1):
     with tempfile.TemporaryDirectory() as d:
@@ -35,12 +43,22 @@ for n, l in enumerate(lessons, 1):
         for k in [k for k in env if k.startswith("PVTR_")]:
             del env[k]
         problems = []
-        if l.get("setup"):
+        if plugin_bin:
+            env["READMECHECK_BIN"] = plugin_bin
+        if l.get("prep"):  # hidden plumbing, not shown to the learner
+            if "READMECHECK_BIN" in l["prep"] and plugin_err:
+                problems.append(plugin_err[:120])
+            else:
+                s = subprocess.run(l["prep"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=300)
+                if s.returncode:
+                    problems.append("prep failed: " + (s.stdout + s.stderr).strip()[:80])
+        if l.get("setup") and not problems:
             s = subprocess.run(l["setup"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=120)
             if s.returncode:
                 problems.append("setup failed: " + (s.stdout + s.stderr).strip()[:80])
-        p = subprocess.run(l["command"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=120)
-        out = p.stdout + p.stderr
+        # stderr is merged into stdout so the captured output reads in the order a terminal shows it
+        p = subprocess.run(l["command"], shell=True, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
+        out = p.stdout
         if p.returncode != l["expected_exit"]:
             problems.append(f"exit {p.returncode}, wanted {l['expected_exit']}")
         for want in l["expected_contains"]:
