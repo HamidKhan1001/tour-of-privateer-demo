@@ -202,7 +202,7 @@ td { padding:10px; border-bottom:1px solid var(--border); vertical-align:top; } 
 .os button { background:var(--surface); color:var(--muted); border:0; padding:6px 13px; cursor:pointer; }
 .os button + button { border-left:1px solid var(--border); }
 .os button[aria-pressed=true] { background:var(--accent); color:#fff; } html.dark .os button[aria-pressed=true] { color:#07211d; }
-.os-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0 0; } .os-row .muted { font-size:13px; }
+.os-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0 10px; } .os-row .muted { font-size:13px; }
 .box { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:12px 16px; margin:18px 0 0; font-size:14.5px; display:flex; gap:12px; }
 .box .ic { width:18px; height:18px; margin-top:3px; flex:none; color:var(--accent); }
 .box b { display:block; font-family:var(--font-display); font-weight:500; margin-bottom:2px; }
@@ -461,8 +461,8 @@ function withPrompts(txt) {
   let inDoc = false;
   return txt.split('\n').map(x => {
     const line = inDoc ? '  ' + esc(x) : /^#/.test(x) ? `<span class="cm">${esc(x)}</span>` : `<span class="prompt">$ </span>${esc(x)}`;
-    const m = !inDoc && x.match(/<<\s*'?(\w+)'?\s*$/);
-    if (m) inDoc = m[1]; else if (inDoc && x.trim() === inDoc) inDoc = false;
+    const m = !inDoc && x.match(/<<\s*'?(\w+)'?\s*$/), hs = !inDoc && x.match(/@(['"])\s*$/);  // bash heredoc, or PowerShell here-string
+    if (m) inDoc = m[1]; else if (hs) inDoc = hs[1] + '@'; else if (inDoc && (x.trim() === inDoc || (inDoc.endsWith('@') && x.startsWith(inDoc)))) inDoc = false;
     return line;
   }).join('\n');
 }
