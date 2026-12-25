@@ -11,7 +11,10 @@
       "expected_exit": 0,
       "expected_contains": [],
       "expected_output": "<a version number>",
-      "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'."
+      "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
+      "needs": "pvtr installed. Nothing else.",
+      "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
+      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow the install page on the Privateer site."
     },
     {
       "id": "info",
@@ -26,7 +29,10 @@
         "Signer:"
       ],
       "expected_output": "Plugin:    openssf/github-repo\nHub:       https://hub.grc.store\nLatest:    <version>\nSigner:    \"keyless:https://token.actions.githubusercontent.com#...\"",
-      "note": "Needs network access to grc.store. The versions you see will be newer."
+      "note": "Needs network access to grc.store. The versions you see will be newer.",
+      "needs": "pvtr, and network access to grc.store.",
+      "happened": "pvtr asked the hub (grc.store) about the plugin and printed what it found. It installed nothing and wrote no files.",
+      "differs": "A newer version number is normal. \"Exit 4\" means the plugin name is not in the form owner/name. No network gives an error that names the hub address."
     },
     {
       "id": "doctor",
@@ -41,7 +47,10 @@
         "fix:"
       ],
       "expected_output": "[warn] config          no config file found\n                       fix: pvtr run needs one: pass --config, or create ./config.yml or ~/.privateer/config.yml\n...\n2 ok, 3 warnings, 0 failed, 2 skipped.",
-      "note": "A warning won't stop pvtr from working. A failed check makes pvtr doctor exit 1, so you can use it as a CI step."
+      "note": "A warning won't stop pvtr from working. A failed check makes pvtr doctor exit 1, so you can use it as a CI step.",
+      "needs": "pvtr. The --offline flag means it does not need the network.",
+      "happened": "pvtr checked your setup and listed what is missing. A warning means \"pvtr works, but this will matter later\". Each one printed its own fix.",
+      "differs": "Counts will differ on your machine, for example if you already have a config file. What matters is that every warning comes with a \"fix:\" line."
     },
     {
       "id": "init",
@@ -56,7 +65,10 @@
         "catalogs: [osps-baseline]"
       ],
       "expected_output": "Wrote config.yml with 1 target: github-repo\nNext steps: ...\ntargets:\n  github-repo:\n    plugin: openssf/github-repo\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\n    vars: {}",
-      "note": "pvtr init never overwrites an existing file unless you pass --force."
+      "note": "pvtr init never overwrites an existing file unless you pass --force.",
+      "needs": "pvtr, and an empty folder to work in. The folder keeps the file it writes.",
+      "happened": "pvtr wrote config.yml in the current folder, then cat printed it. The file names one target: a plugin, a catalog to check against, and which requirements apply.",
+      "differs": "\"already exists\" means the folder already has a config.yml. pvtr will not overwrite it unless you add --force."
     },
     {
       "id": "validate",
@@ -72,7 +84,10 @@
         "exit code: 1"
       ],
       "expected_output": "error: targets.github-repo: plugin openssf/github-repo is not installed in ...; install it with: pvtr install openssf/github-repo\n1 error, 0 warnings.\nexit code: 1",
-      "note": "Exit code 1 here means the config has an error. The next lesson shows a different one."
+      "note": "Exit code 1 here means the config has an error. The next lesson shows a different one.",
+      "needs": "pvtr. Run it in a folder where you ran the init lesson, or use the setup box.",
+      "happened": "pvtr read your config and checked it without running anything. It found the plugin missing and printed the exact install command. The echo line printed the exit code so you can see it.",
+      "differs": "If you already installed the plugin, you will see no error and exit code 0. That is fine; it means the config is valid."
     },
     {
       "id": "run-no-config",
@@ -87,7 +102,10 @@
         "exit code: 4"
       ],
       "expected_output": "Error: no config file found: pass --config, or create ./config.yml or ~/.privateer/config.yml; pvtr init writes a starter one\nexit code: 4",
-      "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section. (This lesson used to print exit 5 with a different message. A change in pvtr main between my builds of 2026-12-16 and 2026-12-17 altered it, and the check caught it.)"
+      "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section.",
+      "needs": "pvtr, and a folder with no config.yml in it.",
+      "happened": "pvtr looked for a config in the places it checks, found none, and stopped before doing any work. Exit code 4 means you used it wrongly, not that something was found wrong.",
+      "differs": "If you see a different exit code, you probably have a config.yml here, or one in ~/.privateer. Try an empty folder."
     },
     {
       "id": "install-scanner",
@@ -102,7 +120,10 @@
         "true"
       ],
       "expected_output": "Resolving openssf/github-repo on grc.store ...\nPulling openssf/github-repo:<version> from oci.grc.store...\nSuccessfully installed openssf/github-repo:<version> (signed by keyless:https://token.actions.githubusercontent.com#...)\n| Plugin                | Version   | Installed  | In Current Config  |\n| openssf/github-repo   | <version> | true       | false              |",
-      "note": "Lines starting with 'Note:' about catalogs can follow the install line. The plugin carries its own copy of the catalogs, so you can ignore them. Needs network access to grc.store."
+      "note": "Lines starting with 'Note:' about catalogs can follow the install line. The plugin carries its own copy of the catalogs, so you can ignore them. Needs network access to grc.store.",
+      "needs": "pvtr, and network access to grc.store.",
+      "happened": "pvtr looked the plugin up on the hub, downloaded it, checked who signed it, and put it in your local plugin folder. pvtr list then showed what is installed.",
+      "differs": "A newer version number is normal. \"Note:\" lines after the install are only information. A network error means grc.store could not be reached."
     },
     {
       "id": "run-no-token",
@@ -118,13 +139,16 @@
         "exit code: 3"
       ],
       "expected_output": "[ERROR] Error from my-repo: plugin my-repo: failed to setup config: missing required variables: [token]+mob10: privateer plugin runtime error\nexit code: 3",
-      "note": "To run it for real, pass your own token on the same command: PVTR_VARS_TOKEN=<your token> pvtr run. The first-run tutorial on the site shows how. A token GitHub rejects gives 401 Bad credentials, also exit 3. In both cases the results folder holds only the .log file, with no .yaml result."
+      "note": "To run it for real, pass your own token on the same command: PVTR_VARS_TOKEN=<your token> pvtr run. The first-run tutorial on the site shows how. A token GitHub rejects gives 401 Bad credentials, also exit 3. In both cases the results folder holds only the .log file, with no .yaml result.",
+      "needs": "The scanner installed (the last lesson). No token. The tour never asks for yours.",
+      "happened": "pvtr started the scanner for your target. The scanner needs a GitHub token to read repository settings, found none, and stopped. pvtr reported it and exited with 3.",
+      "differs": "If you see \"401 Bad credentials\", you do have a token set in your environment and GitHub rejected it. That is also exit 3."
     },
     {
       "id": "readme-fail",
       "title": "A first result, with no token: a failing check",
       "idea": "A plugin is a small program with its own checks. This one asks one question: does the folder have a README.md?",
-      "text": "This repo has a tiny plugin in its readme-check folder. Build it once with: go build -o readme-check ./readme-check, then install it with: pvtr install --local ./readme-check. Then point a config at a folder with no README and run it.",
+      "text": "Point a config at a folder that has no README and run it. The plugin that does the check is small and lives in this repository's readme-check folder, so build and install it first.",
       "prep": "cp \"$READMECHECK_BIN\" ./readme-check && pvtr install --local ./readme-check",
       "setup": "mkdir my-project\ncat > config.yml <<'EOF'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\nEOF",
       "command": "pvtr run -l info; echo \"exit code: $?\"",
@@ -135,7 +159,11 @@
         "exit code: 1"
       ],
       "expected_output": "[ERROR] DEMO-DOC-01.01: no README.md in ./my-project. Create one, then run again.\n[ERROR] > my-project_readme-demo: 0 Passed, 0 Warnings, 1 Failed, 0 Not Applicable, 1 Possible\n[WARN]  Unexpected exit from my-project with no error or success\nexit code: 1",
-      "note": "Exit code 1 means a requirement failed. The 'Unexpected exit' warning is a known wording problem in the SDK (privateer-sdk#311); it does not mean the plugin broke."
+      "note": "Exit code 1 means a requirement failed. The 'Unexpected exit' warning is a known wording problem in the SDK (privateer-sdk#311); it does not mean the plugin broke.",
+      "needs": "pvtr, Go (to build the small plugin once), and a clone of this repository. No token.",
+      "happened": "pvtr ran a small plugin that checks one thing: does the folder have a README.md. It did not, so one requirement failed and pvtr exited with 1.",
+      "differs": "If you see \"plugin not installed\", run the build and install steps from the text above first. A line about \"Unexpected exit\" is a known wording issue, not a failure.",
+      "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
     },
     {
       "id": "readme-pass",
@@ -152,7 +180,11 @@
         "exit code: 0"
       ],
       "expected_output": "[INFO]  DEMO-DOC-01.01: found my-project/README.md\n[INFO]  > my-project_readme-demo: 1 Passed, 0 Warnings, 0 Failed, 0 Not Applicable, 1 Possible\n[INFO]  Plugin for my-project completed successfully\nexit code: 0",
-      "note": "The setup box above repeats the config so this lesson works on its own. In the lesson before, you ran the same config without the README."
+      "note": "The setup box above repeats the config so this lesson works on its own. In the lesson before, you ran the same config without the README.",
+      "needs": "The same setup as the last lesson.",
+      "happened": "You created the README that the check asked for and ran the same config again. This time the requirement passed, pvtr said so, and the exit code is 0.",
+      "differs": "If it still fails, check that README.md is inside the my-project folder, not next to config.yml.",
+      "before": "# only if you skipped the last lesson, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
     }
   ],
   "parts": [
@@ -224,5 +256,44 @@
       "link": "https://github.com/privateerproj/site/pull/44",
       "what": "replaces the deprecated flag with --loglevel (open)"
     }
+  ],
+  "quick": [
+    "version",
+    "readme-fail",
+    "readme-pass"
+  ],
+  "glossary": [
+    [
+      "plugin",
+      "A separate program that pvtr runs to check one kind of thing, such as a GitHub repository. pvtr itself checks nothing."
+    ],
+    [
+      "catalog",
+      "A published list of requirements to check against, for example osps-baseline. Catalogs are written in Gemara."
+    ],
+    [
+      "Gemara",
+      "The OpenSSF model Privateer uses to write catalogs and policies as data a tool can read."
+    ],
+    [
+      "target",
+      "One thing to check, as written in config.yml: a plugin, the catalog to use, and the settings for it."
+    ],
+    [
+      "applicability",
+      "Which requirements in a catalog apply to you. maturity-1 is the first, most basic level."
+    ],
+    [
+      "exit code",
+      "A number every command gives back when it ends. 0 means success. pvtr uses 1 for a failed check, 3 for an internal error and 4 for wrong usage."
+    ],
+    [
+      "token",
+      "A GitHub access token. The scanner plugin uses it to read a repository's settings."
+    ],
+    [
+      "hub",
+      "The service pvtr asks for plugins: grc.store."
+    ]
   ]
 }

@@ -12,6 +12,22 @@ A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and rep
 
 ## The page
 
+![The overview page: route chart of the ten lessons, status panels, findings](screenshots/overview-light.png)
+
+A lesson page shows the command, what you should see, what pvtr really printed on the last run, and what to do if yours differs:
+
+![A lesson page](screenshots/lesson.png)
+
+The evidence page lists what each daily check found:
+
+![The evidence page](screenshots/evidence.png)
+
+Dark theme:
+
+![The overview in the dark theme](screenshots/overview-dark.png)
+
+These are screenshots of the built page, with the data from one CI run. The page itself is the source of truth.
+
 `index.html` is built by `build.py` from `lessons.json`, `template.html` and the three check files, so what a visitor sees is whatever CI last measured. It has three views: an overview, one page per lesson (`#lesson/<id>`, so a lesson can be linked), and `#evidence`, which lists what each check found, including where the site's tutorial and pvtr disagree.
 
 The look follows the Privateer docs site: its colours, fonts (copied from its `static/fonts`, all open licences), nautical chart grid and status chips. The route chart, icons and diagrams are drawn for this prototype and are not the project's artwork or logo. Light and dark follow your system; `?theme=light` or `?theme=dark` forces one, which helps when sharing a view.

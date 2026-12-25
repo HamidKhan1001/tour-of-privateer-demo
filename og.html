@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>og</title>
+<style>
+@font-face{font-family:SG;font-weight:700;src:url(fonts/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:SG;font-weight:500;src:url(fonts/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:IN;src:url(fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:JB;src:url(fonts/jetbrains-mono-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:#0c1522;color:#e7edf3;font-family:IN;display:flex;align-items:center;padding:0 72px;gap:56px;
+background-image:linear-gradient(rgba(231,237,243,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(231,237,243,.05) 1px,transparent 1px);background-size:40px 40px}
+.l{flex:1}.k{font:500 20px SG;color:#c9a24b;letter-spacing:.12em;text-transform:uppercase}
+h1{font:700 76px/1.05 SG;margin:18px 0 22px}h1 span{font-family:JB;font-weight:400;color:#35c0a8}
+p{font-size:28px;line-height:1.4;color:#9fb0c1}
+.t{width:430px;background:#0f1a29;border:1px solid #2c3e55;border-radius:14px;overflow:hidden;font:400 19px/1.6 JB;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.b{background:#16263a;padding:12px 16px;display:flex;gap:7px}.b i{width:11px;height:11px;border-radius:50%;background:#2c3e55}
+pre{padding:18px 20px;font:inherit;color:#dbe5ee;white-space:pre-wrap}
+.p{color:#35c0a8}.e{color:#ef6f5e}.d{color:#7d8fa1}.y{color:#e3b341}
+</style>
+<div class="l"><div class="k">Unofficial prototype</div><h1>Tour of <span>pvtr</span></h1><p>Learn Privateer by running it. Every command is re-checked against the real pvtr every day.</p></div>
+<div class="t"><div class="b"><i></i><i></i><i></i></div><pre><span class="p">$ </span>pvtr run -l info
+<span class="e">[ERROR]</span> DEMO-DOC-01.01: no
+  README.md in ./my-project
+<span class="e">[ERROR]</span> 0 Passed, 1 Failed
+<span class="d">exit code: </span><span class="y">1</span>
+
+<span class="p">$ </span>echo "# My project" &gt;
+    my-project/README.md
+<span class="p">$ </span>pvtr run -l info
+<span class="p">[INFO]</span>  1 Passed, 0 Failed
+<span class="d">exit code: </span><span class="y">0</span></pre></div>
