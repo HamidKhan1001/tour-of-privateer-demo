@@ -210,7 +210,13 @@
         "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
         "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
         "command": "\"# My project\" | Set-Content my-project/README.md; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"",
-        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\".",
+        "expected_contains": [
+          "DEMO-DOC-01.01: found my-project\\README.md",
+          "1 Passed",
+          "exit code: 0"
+        ],
+        "expected_output": "[INFO]  DEMO-DOC-01.01: found my-project\\README.md\n[INFO]  > my-project_readme-demo: 1 Passed, 0 Warnings, 0 Failed, 0 Not Applicable, 1 Possible\n[INFO]  Plugin for my-project completed successfully\nexit code: 0"
       }
     },
     {
