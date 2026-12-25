@@ -22,10 +22,12 @@ python3 tour.py ./pvtr-bin                        # walk the lessons live in you
 
 No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set to a temporary folder, so your real `~/.privateer` is never touched. `PVTR_*` environment variables are cleared.
 
-## Two layers of checking
+## Three layers of checking
 
 1. **`docs_check.py`** (static, safe): finds every `pvtr ...` command in shell code blocks of a docs folder and checks, with `pvtr <cmd> --help`, that the subcommand and every flag exist. On 2026-12-17 it checked 48 command lines in the Privateer site docs and found 0 problems, so the maintainers are keeping commands and flags current. It runs daily in CI against `privateerproj/site` main, and I tested that it fails on deliberately wrong commands. Its limit: it cannot tell whether a command *means* what the docs say.
 2. **`verify.py` and `repro/step6.sh`** (they run the steps): this is what catches a problem the static check cannot, like the one below.
+
+3. **`tutorial_check.py`** (runs the site's own tutorial): reads `first-run.md`, runs every shell block as written in a throwaway home with the latest *release* (the install script, as a learner would), and compares what pvtr prints with the text block under each command. It also checks that the results-file excerpts in steps 5 and 6 appear in the file pvtr wrote. In CI it runs against a public repository with the temporary token GitHub Actions gives each run, so no personal token is involved. Without a token it skips the steps that call GitHub. I tested that it reports a changed line: with the tutorial's "Successfully installed" line and its table header edited, it flagged both. Its limit: it compares output lines, so it cannot tell whether the prose around them is still true.
 
 ## A real failure in the current how-to
 
@@ -45,7 +47,8 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 ## What this is not
 
 - It does not run commands for you in the browser. Learners run them in their own terminal, and the page tells them what they should see.
-- It covers six lessons from one topic (run plugins with the CLI). It is a prototype of the lesson format and the checking, not the full platform.
+- It covers ten lessons from one topic (run plugins with the CLI), from `pvtr version` to a first passing result with no token. It is a prototype of the lesson format and the checking, not the full platform.
+- The lessons that need the network (`pvtr info`, installing the scanner) can fail offline. The readme-check lessons need Go to build the plugin once; `verify.py` does that for you and marks them failed with a clear message if Go is missing.
 - Progress is stored in the browser (`localStorage`) only.
 - `pvtr info` needs network access to grc.store, so that lesson can fail offline. The others do not need a network.
 
@@ -53,12 +56,14 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 
 | File | Purpose |
 |---|---|
-| `lessons.json` | Lesson text, command, expected exit code and expected output |
+| `lessons.json` | Lesson text, command, expected exit code and expected output. `setup` is shown to the learner; `prep` is hidden plumbing (installing a plugin) |
 | `verify.py` | Runs every lesson against a real binary and checks it |
 | `tour.py` | The same checks as a guided terminal walkthrough |
 | `build.py`, `template.html` | Build the static page (`index.html`) |
 | `results.json` | Output captured by the last verification run |
 | `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
 | `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |
+| `plugin.py` | Builds `readme-check/` once so lessons can install it; used by `verify.py` and `tour.py` |
+| `tutorial_check.py` | Runs a site tutorial as written and reports where the page and pvtr disagree |
 | `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
 | `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |
