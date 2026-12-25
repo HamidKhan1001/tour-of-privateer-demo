@@ -20,7 +20,7 @@ digits, and <placeholders> match any text. A line that starts with "..." is skip
 that only shows an example result for someone else's repository ("[ERROR] OSPS-...") is a
 soft check: reported, but it does not fail the run.
 """
-import datetime, json, os, re, subprocess, sys, tempfile
+import datetime, difflib, json, os, re, subprocess, sys, tempfile
 
 args = sys.argv[1:]
 def opt(name, default=None):
@@ -91,7 +91,10 @@ def compare(expected_block, actual):
             continue
         if set(norm(fill(raw)).split()) <= actual_tokens:  # e.g. "ls" prints one name per line
             continue
-        (soft if re.match(r"^(\S+\s+)?\[ERROR\] OSPS-", norm(raw)) or norm(raw).startswith("[ERROR] OSPS-") else hard).append(norm(fill(raw)))
+        want = norm(fill(raw))
+        near = difflib.get_close_matches(want, actual_lines, n=1, cutoff=0.6)
+        shown = want + ("  <-- closest real line: " + near[0] if near else "")
+        (soft if want.startswith("[ERROR] OSPS-") else hard).append(shown)
     return hard, soft
 
 
