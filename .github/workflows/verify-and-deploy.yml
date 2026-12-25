@@ -55,7 +55,7 @@ jobs:
         run: python3 tutorial_check.py site-src/content/tutorials/first-run.md --owner privateerproj --repo site --json tutorial-check.json
       - name: Build the page with the captured results
         run: python3 build.py
-      - run: mkdir _site && cp index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true)
+      - run: mkdir _site && cp -r fonts index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

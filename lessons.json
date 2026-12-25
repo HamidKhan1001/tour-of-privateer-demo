@@ -154,5 +154,75 @@
       "expected_output": "[INFO]  DEMO-DOC-01.01: found my-project/README.md\n[INFO]  > my-project_readme-demo: 1 Passed, 0 Warnings, 0 Failed, 0 Not Applicable, 1 Possible\n[INFO]  Plugin for my-project completed successfully\nexit code: 0",
       "note": "The setup box above repeats the config so this lesson works on its own. In the lesson before, you ran the same config without the README."
     }
+  ],
+  "parts": [
+    {
+      "title": "Look around",
+      "blurb": "Check pvtr is there, look a plugin up, and ask pvtr what your setup is missing. Nothing here changes your machine.",
+      "lessons": [
+        "version",
+        "info",
+        "doctor"
+      ]
+    },
+    {
+      "title": "Set up a run",
+      "blurb": "Write a config, check it before running, and see what pvtr does when there is none.",
+      "lessons": [
+        "init",
+        "validate",
+        "run-no-config"
+      ]
+    },
+    {
+      "title": "Get a first result",
+      "blurb": "Install the real scanner and see what it needs. Then run a small plugin that needs no token, watch a check fail, fix it, and watch it pass.",
+      "lessons": [
+        "install-scanner",
+        "run-no-token",
+        "readme-fail",
+        "readme-pass"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "title": "pvtr uninstall and pvtr verify exit 4, not 1, when the plugin is not installed",
+      "ref": "privateer-sdk#703",
+      "link": "https://github.com/privateerproj/privateer-sdk/pull/703",
+      "state": "merged"
+    },
+    {
+      "title": "The README documents what each pvtr run exit code means",
+      "ref": "pvtr#407",
+      "link": "https://github.com/privateerproj/pvtr/pull/407",
+      "state": "merged"
+    },
+    {
+      "title": "pvtr install and uninstall exit 1 for usage mistakes the other commands report as exit 4",
+      "ref": "privateer-sdk#712",
+      "link": "https://github.com/privateerproj/privateer-sdk/issues/712",
+      "state": "proposed"
+    },
+    {
+      "title": "Build-a-plugin how-to: a wrong go.sum claim and missing prerequisites",
+      "ref": "site#45",
+      "link": "https://github.com/privateerproj/site/pull/45",
+      "state": "open"
+    },
+    {
+      "title": "How-to uses the deprecated --silent flag",
+      "ref": "site#44",
+      "link": "https://github.com/privateerproj/site/pull/44",
+      "state": "open"
+    }
+  ],
+  "known_fixes": [
+    {
+      "match": "--silent",
+      "ref": "site#44",
+      "link": "https://github.com/privateerproj/site/pull/44",
+      "what": "replaces the deprecated flag with --loglevel (open)"
+    }
   ]
 }

@@ -10,6 +10,12 @@ Every lesson is a real `pvtr` command with a stated exit code and expected outpu
 
 A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and republishes the page. If `pvtr` changes and a lesson stops matching, the run fails and the page shows the lesson in red, so the tutorial finds out before a learner does. This already happened once while I was building it: between my pvtr builds of 2026-12-16 and 2026-12-17, "run with no config" changed from exit 5 to exit 4 with a new message (I did not track down which commit). The check failed, I rewrote the lesson, and the lesson's note records the change.
 
+## The page
+
+`index.html` is built by `build.py` from `lessons.json`, `template.html` and the three check files, so what a visitor sees is whatever CI last measured. It has three views: an overview, one page per lesson (`#lesson/<id>`, so a lesson can be linked), and `#evidence`, which lists what each check found, including where the site's tutorial and pvtr disagree.
+
+The look follows the Privateer docs site: its colours, fonts (copied from its `static/fonts`, all open licences), nautical chart grid and status chips. The route chart, icons and diagrams are drawn for this prototype and are not the project's artwork or logo. Light and dark follow your system; `?theme=light` or `?theme=dark` forces one, which helps when sharing a view.
+
 ## Run it yourself
 
 ```bash
@@ -59,7 +65,7 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 | `lessons.json` | Lesson text, command, expected exit code and expected output. `setup` is shown to the learner; `prep` is hidden plumbing (installing a plugin) |
 | `verify.py` | Runs every lesson against a real binary and checks it |
 | `tour.py` | The same checks as a guided terminal walkthrough |
-| `build.py`, `template.html` | Build the static page (`index.html`) |
+| `build.py`, `template.html`, `fonts/` | Build the static page (`index.html`); `build.py --data DIR --out FILE` builds a preview from other check files |
 | `results.json` | Output captured by the last verification run |
 | `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
 | `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |

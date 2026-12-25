@@ -34,7 +34,7 @@ if len(args) != 1:
     sys.exit(__doc__)
 token = os.environ.get("TOUR_GITHUB_TOKEN", "")
 
-TS = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+[-+]\d{4}\s+")
+TS = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[-+]\d{4})\s+")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
