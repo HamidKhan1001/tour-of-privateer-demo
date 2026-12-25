@@ -1,94 +1,71 @@
-# Tour of Privateer (prototype)
+# Tour of Privateer (unofficial prototype)
 
-An interactive tutorial for the [Privateer](https://github.com/privateerproj) `pvtr` CLI, built as a working prototype for my LFX Mentorship application to the *Privateer Mentorship Project: Tutorial Platform*. It is **unofficial** and not part of the Privateer project.
+An interactive tutorial for the [Privateer](https://github.com/privateerproj) `pvtr` CLI, and a way to keep it correct. I built it as a prototype for my LFX Mentorship application (Privateer Mentorship Project: Tutorial Platform). It is not part of the Privateer project.
 
 **Live page:** https://hamidkhan1001.github.io/tour-of-privateer-demo/
 
-## What is real here
+![The overview page](screenshots/overview-light.png)
 
-Every lesson is a real `pvtr` command with a stated exit code and expected output. The green box under each lesson is not text I typed. It is the output captured from running that command with a `pvtr` binary built from `privateerproj/pvtr` main, in a throwaway home folder, with the commit and time shown above it.
+## The idea
 
-A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and republishes the page. If `pvtr` changes and a lesson stops matching, the run fails and the page shows the lesson in red, so the tutorial finds out before a learner does. This already happened once while I was building it: between my pvtr builds of 2026-12-16 and 2026-12-17, "run with no config" changed from exit 5 to exit 4 with a new message (I did not track down which commit). The check failed, I rewrote the lesson, and the lesson's note records the change.
+Every lesson is a real `pvtr` command with an expected exit code and expected output. CI builds `pvtr` from `main` every day, runs every lesson in a throwaway home folder, and publishes the page with what `pvtr` actually printed. If `pvtr` changes and a lesson stops being true, the page shows it in red before a learner finds out.
 
-## The page
-
-![The overview page: route chart of the lessons, status panels, findings](screenshots/overview-light.png)
-
-A lesson page shows the command, what you should see, what pvtr really printed on the last run, and what to do if yours differs (this one is lesson 12, where a changed plugin is refused):
+That happened once while I was building it. Between my builds of 2026-12-16 and 2026-12-17, "run with no config" changed from exit 5 to exit 4 with a new message. The check failed and I rewrote the lesson.
 
 ![A lesson page](screenshots/lesson.png)
 
-The evidence page lists what each daily check found:
+## What is checked
 
-![The evidence page](screenshots/evidence.png)
+| Script | What it does | Its limit |
+|---|---|---|
+| `verify.py` | Runs every lesson against a real `pvtr` and compares exit code and output | Proves the command behaves as the lesson says, not that the explanation is good |
+| `tutorial_check.py` | Runs the site's first-run tutorial as written, with the latest release, and compares what `pvtr` prints with the text under each command | Compares output lines only |
+| `docs_check.py` | Checks that every `pvtr` command and flag in the site docs exists, using `--help` | Cannot tell whether a command means what the docs say |
+| `lessons_check.py` | Checks `lessons.json` for author mistakes before anything runs | Format only |
 
-Dark theme:
+The evidence page lists what each found on the last run, including where the site's tutorial and `pvtr` disagree. While they disagree, CI shows a warning and the page says so. A failing lesson, which is mine to fix, fails the run after the page is published.
 
-![The overview in the dark theme](screenshots/overview-dark.png)
+## What running the steps found
 
-These are screenshots of the built page, with the data from one CI run. The page itself is the source of truth.
+These came from running the docs as a beginner would, not from reading them. Details and dates are in [PLAN.md](PLAN.md).
 
-`index.html` is built by `build.py` from `lessons.json`, `template.html` and the three check files, so what a visitor sees is whatever CI last measured. It has three views: an overview, one page per lesson (`#lesson/<id>`, so a lesson can be linked), and `#evidence`, which lists what each check found, including where the site's tutorial and pvtr disagree.
-
-The look follows the Privateer docs site: its colours, fonts (copied from its `static/fonts`, all open licences), nautical chart grid and status chips. The route chart, icons and diagrams are drawn for this prototype and are not the project's artwork or logo. Light and dark follow your system; `?theme=light` or `?theme=dark` forces one, which helps when sharing a view.
+- Merged: pvtr#407 (exit codes documented), privateer-sdk#703 (`uninstall` and `verify` exit 4, not 1, for a plugin that is not installed).
+- Open: site#44 (`--silent` does nothing), site#45 (the build-a-plugin how-to), privateer-sdk#712 (some commands exit 1 for a usage mistake).
+- `repro/step6.sh` follows the build-a-plugin how-to as written and shows where it breaks. It is the kind of mistake lesson checks are meant to catch.
 
 ## Run it yourself
 
 ```bash
 git clone https://github.com/privateerproj/pvtr && (cd pvtr && go build -o ../pvtr-bin .)
+python3 lessons_check.py                          # is lessons.json well formed?
 python3 verify.py ./pvtr-bin                      # PASS or FAIL per lesson
 python3 verify.py ./pvtr-bin --json results.json  # also saves the real output
-python3 build.py                                  # rebuilds index.html from lessons.json + results.json
-python3 tour.py ./pvtr-bin                        # walk the lessons live in your terminal
+python3 build.py                                  # builds index.html
+python3 tour.py ./pvtr-bin                        # walk the lessons in your terminal
 ```
 
-No dependencies beyond Python 3 and a `pvtr` binary. Lessons run with `HOME` set to a temporary folder, so your real `~/.privateer` is never touched. `PVTR_*` environment variables are cleared.
+Python 3 and a `pvtr` binary are enough for most lessons. Lessons run with `HOME` set to a temporary folder, so your real `~/.privateer` is never touched. The lessons that build a plugin need Go.
 
-## Three layers of checking
+## Limits
 
-1. **`docs_check.py`** (static, safe): finds every `pvtr ...` command in shell code blocks of a docs folder and checks, with `pvtr <cmd> --help`, that the subcommand and every flag exist. On 2026-12-17 it checked 48 command lines in the Privateer site docs and found 0 problems, so the maintainers are keeping commands and flags current. It runs daily in CI against `privateerproj/site` main, and I tested that it fails on deliberately wrong commands. Its limit: it cannot tell whether a command *means* what the docs say.
-2. **`verify.py` and `repro/step6.sh`** (they run the steps): this is what catches a problem the static check cannot, like the one below.
+- It does not run commands in the browser. Each lesson has a replay box that prints output a real run captured, and says so. Learners run the commands in their own terminal.
+- Fourteen lessons on one topic (running plugins with the CLI). It shows the lesson format and the checking, not a finished platform. [DESIGN.md](DESIGN.md) lists the open choices.
+- The lessons are written for a macOS or Linux shell. They have not been run on Windows.
+- Two lessons need the network (`pvtr info`, installing the scanner). The plugin-building lessons also need Go.
+- Nobody new to `pvtr` has used the Tour yet.
+- Progress is kept in the browser (`localStorage`) only.
 
-3. **`tutorial_check.py`** (runs the site's own tutorial): reads `first-run.md`, runs every shell block as written in a throwaway home with the latest *release* (the install script, as a learner would), and compares what pvtr prints with the text block under each command. It also checks that the results-file excerpts in steps 5 and 6 appear in the file pvtr wrote. In CI it runs against a public repository with the temporary token GitHub Actions gives each run, so no personal token is involved. Without a token it skips the steps that call GitHub. I tested that it reports a changed line: with the tutorial's "Successfully installed" line and its table header edited, it flagged both. Its limit: it compares output lines, so it cannot tell whether the prose around them is still true.
-
-## A real failure in the current how-to
-
-`repro/step6.sh` follows the site's "Build a plugin" how-to, steps 1 to 6, exactly as written, against a pvtr build from main. On 2026-12-17 it shows two things:
-
-1. Step 6 uses `--target my-target`, but the generated config defines `myService1`. The command fails with `target "my-target" is not defined under services`.
-2. That failed run **exits 0**, so a CI job would report success. (In the SDK, `debugCommand` prints the error and returns normally. Reported in [privateer-sdk#671](https://github.com/privateerproj/privateer-sdk/issues/671); I have a small fix on a branch and will open a PR once the maintainers agree.)
-
-The how-to also says a generated plugin "ships no go.sum", and it does ship one.
-
-```bash
-repro/step6.sh ./pvtr-bin ./pvtr/test/data/OSPS_Baseline_2026_02.yaml   # needs Go and network; first run takes a minute or two
-```
-
-This is the kind of mistake the lesson checks are meant to catch before a beginner does. Other contributors have open PRs against the same how-to (privateerproj/site #33, #34, #35), so I am not claiming these are unknown. I am showing that they can be found by running the steps and not by reading them.
-
-## What this is not
-
-- It does not run commands for you in the browser. Each lesson has a replay box that types the command and prints the output a real run captured, and it says so on the page. Learners run the commands in their own terminal.
-- It covers fourteen lessons from one topic (run plugins with the CLI): from `pvtr version`, to a first passing result with no token, to reading the result file, seeing pvtr refuse a changed plugin, and generating and running a plugin of your own. It is a prototype of the lesson format and the checking, not the full platform.
-- The lessons that need the network (`pvtr info`, installing the scanner) can fail offline. The readme-check lessons need Go to build the plugin once; `verify.py` does that for you and marks them failed with a clear message if Go is missing.
-- Progress is stored in the browser (`localStorage`) only.
-- `pvtr info` needs network access to grc.store, so that lesson can fail offline. The others do not need a network.
+The look follows the Privateer docs site: its colours, its fonts (copied from `static/fonts`, SIL Open Font License, see [fonts/README.md](fonts/README.md)) and its chart grid. The route chart and icons are drawn for this prototype and are not the project's artwork.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `lessons.json` | Lesson text, command, expected exit code and expected output. `setup` is shown to the learner; `prep` is hidden plumbing (installing a plugin) |
-| `verify.py` | Runs every lesson against a real binary and checks it |
-| `tour.py` | The same checks as a guided terminal walkthrough |
-| `build.py`, `template.html`, `fonts/` | Build the static page (`index.html`); `build.py --data DIR --out FILE` builds a preview from other check files |
-| `results.json` | Output captured by the last verification run |
-| `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
-| `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |
-| `plugin.py` | Builds `readme-check/` once so lessons can install it; used by `verify.py` and `tour.py` |
-| `lessons_check.py` | Checks `lessons.json` for author mistakes (missing fields, bad ids, an unclosed heredoc, a token pasted by accident) without running anything |
-| `LESSONS.md` | How to add a lesson |
-| `DESIGN.md` | The choices for turning this prototype into a platform, and what I do not know |
-| `tutorial_check.py` | Runs a site tutorial as written and reports where the page and pvtr disagree |
-| `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
-| `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |
+| `lessons.json` | All lessons. How to add one: [LESSONS.md](LESSONS.md) |
+| `verify.py`, `tour.py` | Run the lessons against a binary (CI check, and a terminal walkthrough) |
+| `tutorial_check.py`, `docs_check.py`, `lessons_check.py` | The other checks above |
+| `build.py`, `template.html`, `fonts/` | Build the page (`build.py --data DIR --out FILE` builds a preview from other result files) |
+| `plugin.py`, `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
+| `version_matrix.py` | First `pvtr` release that knows each documented command: [version-matrix.md](version-matrix.md) |
+| `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written |
+| `PLAN.md`, `DESIGN.md` | What I found, and the choices for a real platform |

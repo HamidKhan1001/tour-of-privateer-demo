@@ -27,32 +27,9 @@ A static check (`docs_check.py`) found no wrong commands or flags among the 48 `
 **Version data.** `version_matrix.py` tests every documented `pvtr` line against four release builds (v0.24.3 to v0.27.0). Results are in [version-matrix.md](version-matrix.md): 47 of 48 lines work in every release, `pvtr info` needs 0.26.0, and 8 of the 19 commands in v0.27.0 (init, config, doctor, outdated, search, uninstall, verify, update) are never mentioned. This is the data behind a "since vX" tag on each docs line.
 
 ## 3. Topic 1 draft: run plugins with the CLI (about 11 steps)
-version, info, doctor, init, install a plugin, validate, set a variable (token from the environment), run, read the results file, read one control, exit codes. Then a last step that runs it in GitHub Actions. Ten lessons now exist in the prototype and pass: the first six, then installing the real scanner, what it says without a token, and a first result with no token (the `readme-check/` plugin fails with no `README.md` and passes once you create one; idea from Harsh Popat in the Privateer Slack). Running the real scanner with your own token is shown in the site's first-run tutorial and is not part of the prototype, because the Tour should never ask for a token.
+version, info, doctor, init, install a plugin, validate, set a variable (token from the environment), run, read the results file, read one control, exit codes. Then a last step that runs it in GitHub Actions. Fourteen lessons exist in the prototype and pass: the first six, installing the real scanner, what it says without a token, a first result with no token (the `readme-check/` plugin fails with no `README.md` and passes once you create one; idea from Harsh Popat in the Privateer Slack), reading the result file, how pvtr refuses a changed plugin, and generating, building and running a plugin of your own. Running the real scanner with your own token is shown in the site's first-run tutorial and is not part of the prototype, because the Tour should never ask for a token.
 
 ## 4. Topic 2 draft: build plugins with the SDK (about 13 steps)
-generate-plugin, build the scaffold, read the layout, write the loader, write one step, bind it, return the right result for missing data, a table test, debug mode, install --local, run under pvtr, declare a catalog by coordinate, publish overview. The guide has all of this today. The work is splitting it into single ideas and checking each one.
+Lessons 13 and 14 are a first piece of this. The full list: generate-plugin, build the scaffold, read the layout, write the loader, write one step, bind it, return the right result for missing data, a table test, debug mode, install --local, run under pvtr, declare a catalog by coordinate, publish overview. The guide has all of this today. The work is splitting it into single ideas and checking each one.
 
-## 5. How lessons are checked
-Each lesson has its commands, an expected exit code, expected output fragments and a throwaway `HOME`. In the real Tour this runs in CI on every change and on a schedule against the latest pvtr and plugin releases, and a failure opens an issue. Lessons that need the network or the hub are marked, and I would start with the offline ones.
-
-## 6. Design questions, short answers
-- **Bite size:** one idea and about five minutes per step. The exact counts are settled in the week-6 review, after real beginners try a draft.
-- **Interactivity:** copy-and-paste steps with exact expected output work anywhere. A devcontainer with pvtr preinstalled can offer zero setup. I would skip a hosted sandbox: plugins need the network and signed installs, and I do not think that is worth running for 12 weeks.
-- **Idioms:** taken from the plugin guide and the reference scanner. I would ask you to correct my list in week 4.
-- **Staying current:** the checks above.
-
-## 7. Weeks (Jan 18 to Apr 9, evaluations Feb 26 and Apr 16)
-| Weeks | Work |
-|---|---|
-| 1-2 | Use Privateer as a beginner: run plugins, keep a friction log, make a first contribution |
-| 3-4 | Build a plugin end to end, write up the idioms, mentors correct the list |
-| 5-6 | Design: outline both topics, sample steps, two review rounds, approved by Feb 26 |
-| 7-8 | Write every step and check it against current releases |
-| 9-11 | Build the Tour, test it with beginners from CNCF Community Peshawar and UET, fix what they hit |
-| 12 | Publish, write a maintainer guide, present to the community |
-
-## 8. Risks
-- A Codespace may not suit pvtr, so the copy-and-paste baseline has to stand without it.
-- Releases move fast (pvtr went from 0.24 to 0.26 in about a month). That is what the checks are for.
-- Checks that need the network are flaky, so offline and online checks are kept separate.
-- I have not tested any of this on real beginners yet. Weeks 5-6 and 9-11 exist for that.
+How lessons are checked, the choices for a real platform, the week-by-week plan and the risks are in [DESIGN.md](DESIGN.md).

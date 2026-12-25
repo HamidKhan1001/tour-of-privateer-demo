@@ -14,6 +14,16 @@ It does not show:
 - **Other systems.** CI runs on Linux. I tried it on macOS. I have not tried Windows.
 - **Lessons that need a real token.** CI cannot run a scan with a personal token, so those lessons show the error you get without one, and the site tutorial check uses the temporary token GitHub Actions provides.
 
+## Fit with the site's Diátaxis plan
+
+The site's [restructure notes](https://github.com/privateerproj/site/blob/main/docs/diataxis-restructure.md) already set out how tutorials should look, and I tried to follow them.
+
+- **A tutorial has to work as written.** The notes call `first-run.md` as it stood a page that "fails as written". The checks here run that page and every lesson on a schedule, so "works as written" is tested, not hoped for (D4, D5).
+- **The learner opens a result and reads one control.** Lesson 11 does that with a result file (D5).
+- **Gap pages one at a time, never stubs** (D7). So I stopped at 14 lessons and would add more only on evidence from beginners or maintainers.
+- **Facts verified against source and a real run** (D8). The "Phase 0" table in those notes was built by hand on 2026-11-13. The checks repeat that kind of verification on every change.
+- **`build-a-plugin` becomes a tutorial "only when a bundled sample catalog ships, so the walk is guaranteed to succeed"** (D6). Lessons 13 and 14 use a small bundled catalog (`readme-check/readme-demo.catalog.yaml`) and run end to end in CI. I do not know whether a catalog like that is what you had in mind. **Open:** would it be useful as the sample catalog, or should it be something else?
+
 ## The choices
 
 ### 1. How does a learner run things?

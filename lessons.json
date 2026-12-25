@@ -14,7 +14,7 @@
       "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
       "needs": "pvtr installed. Nothing else.",
       "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
-      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow the install page on the Privateer site."
+      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow https://privateerproj.github.io/site/how-to/install/"
     },
     {
       "id": "info",

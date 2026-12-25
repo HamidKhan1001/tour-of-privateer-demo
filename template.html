@@ -260,7 +260,7 @@ const short = c => c ? c.slice(0, 7) : '';
 const GL = DATA.glossary || [];
 // wrap the first mention of each glossary word in a hover/focus tooltip. Works on text, escapes it first.
 function gl(text, seen) {
-  let h = esc(text);
+  let h = esc(text).replace(/https?:\/\/[^\s<)]+/g, u => `<a href="${u}">${u}</a>`);
   GL.forEach(([w, def]) => {
     if (seen.has(w)) return;
     const re = new RegExp('(^|[^\\w>-])(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:s|es)?)(?![\\w-])(?![^<]*>)', 'i');
