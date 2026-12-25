@@ -20,7 +20,7 @@ digits, and <placeholders> match any text. A line that starts with "..." is skip
 that only shows an example result for someone else's repository ("[ERROR] OSPS-...") is a
 soft check: reported, but it does not fail the run.
 """
-import datetime, difflib, json, os, re, subprocess, sys, tempfile
+import datetime, difflib, json, os, re, subprocess, sys, tempfile, time
 
 args = sys.argv[1:]
 def opt(name, default=None):
@@ -146,11 +146,16 @@ with tempfile.TemporaryDirectory() as d:
                     record(step, "run", "skipped", "depends on the skipped run", cmd); last_output = None; continue
                 real = fill(cmd).replace("your_github_token", '"$TOUR_TOKEN_VALUE"')
                 script = f'cd "{cwd}" && {{ {real}\n}}; rc=$?; echo "__PWD__=$PWD"; exit $rc'
-                try:
-                    p = subprocess.run(["bash", "-c", script], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
-                    out, rc = p.stdout, p.returncode
-                except subprocess.TimeoutExpired:
-                    out, rc = "timed out after 300s", 124
+                # a download can fail for reasons that are not the tutorial's fault, so retry it
+                for attempt in range(3 if "curl" in cmd else 1):
+                    try:
+                        p = subprocess.run(["bash", "-c", script], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+                        out, rc = p.stdout, p.returncode
+                    except subprocess.TimeoutExpired:
+                        out, rc = "timed out after 300s", 124
+                    if rc == 0:
+                        break
+                    time.sleep(15)
                 m = re.search(r"^__PWD__=(.*)$", out, flags=re.M)
                 if m:
                     cwd = m.group(1); out = out[:m.start()].rstrip("\n")
