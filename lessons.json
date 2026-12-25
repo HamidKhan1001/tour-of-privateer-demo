@@ -12,7 +12,6 @@
       "expected_contains": [],
       "expected_output": "<a version number>",
       "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
-      "needs": "pvtr installed. Nothing else.",
       "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
       "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow https://privateerproj.github.io/site/how-to/install/"
     },
@@ -32,7 +31,7 @@
       "note": "Needs network access to grc.store. The versions you see will be newer.",
       "needs": "pvtr, and network access to grc.store.",
       "happened": "pvtr asked the hub (grc.store) about the plugin and printed what it found. It installed nothing and wrote no files.",
-      "differs": "A newer version number is normal. \"Exit 4\" means the plugin name is not in the form owner/name. No network gives an error that names the hub address."
+      "differs": "A newer version number is normal. A bare name such as github-repo exits 4: pvtr wants owner/name."
     },
     {
       "id": "doctor",
@@ -48,7 +47,6 @@
       ],
       "expected_output": "[warn] config          no config file found\n                       fix: pvtr run needs one: pass --config, or create ./config.yml or ~/.privateer/config.yml\n...\n2 ok, 3 warnings, 0 failed, 2 skipped.",
       "note": "A warning won't stop pvtr from working. A failed check makes pvtr doctor exit 1, so you can use it as a CI step.",
-      "needs": "pvtr. The --offline flag means it does not need the network.",
       "happened": "pvtr checked your setup and listed what is missing. A warning means \"pvtr works, but this will matter later\". Each one printed its own fix.",
       "differs": "Counts will differ on your machine, for example if you already have a config file. What matters is that every warning comes with a \"fix:\" line."
     },
@@ -68,7 +66,7 @@
       "note": "pvtr init never overwrites an existing file unless you pass --force.",
       "needs": "pvtr, and an empty folder to work in. The folder keeps the file it writes.",
       "happened": "pvtr wrote config.yml in the current folder, then cat printed it. The file names one target: a plugin, a catalog to check against, and which requirements apply.",
-      "differs": "\"already exists\" means the folder already has a config.yml. pvtr will not overwrite it unless you add --force."
+      "differs": "If config.yml is already there, pvtr stops with \"config.yml already exists; pass --force to overwrite it\" and exits 1."
     },
     {
       "id": "validate",
@@ -162,7 +160,7 @@
       "note": "Exit code 1 means a requirement failed. The 'Unexpected exit' warning is a known wording problem in the SDK (privateer-sdk#311); it does not mean the plugin broke.",
       "needs": "pvtr, Go (to build the small plugin once), and a clone of this repository. No token.",
       "happened": "pvtr ran a small plugin that checks one thing: does the folder have a README.md. It did not, so one requirement failed and pvtr exited with 1.",
-      "differs": "If you see \"plugin not installed\", run the build and install steps from the text above first. A line about \"Unexpected exit\" is a known wording issue, not a failure.",
+      "differs": "\"requested plugin that is not installed\" means the install step above did not run. A line about \"Unexpected exit\" is a known wording issue, not a failure.",
       "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
     },
     {
@@ -251,7 +249,7 @@
       ],
       "expected_output": "exit code: 0\nMakefile\nREADME.md\nTESTING.md\ndata\nevaluation_plans\nexample-config.yml\ngo.mod\ngo.sum\nmain.go",
       "happened": "pvtr downloaded the plugin templates, filled them in from your catalog, and ran go mod tidy. The 2>/dev/null hides the git clone progress that pvtr prints on stderr; leave it off to see it. evaluation_plans/ holds one step per requirement, and every step is a placeholder.",
-      "differs": "A Go or network error means go mod tidy could not download modules. A missing field error means one of --source-path, --service-name or --organization was left out; pvtr exits 4 for that.",
+      "differs": "If it fails, run it again without 2>/dev/null to see why. pvtr exits 3 on a fetch or parse error, and 4 if --source-path, --service-name or --organization is missing.",
       "note": "The site's build-a-plugin guide walks through the same scaffold and then shows how to write real steps. The next lesson builds this one and runs it."
     },
     {
@@ -272,7 +270,7 @@
       ],
       "expected_output": "Installed local plugin readmedemo as local/readmedemo\n[INFO]  Plugin for p completed successfully\n...\nexit code: 0\nmessage: Not implemented\nresult: Not Run",
       "happened": "You built a plugin from a catalog, installed it, and pvtr ran it like any other. Every requirement reported Not Run with the message Not implemented, and pvtr exited 0.",
-      "differs": "'plugin not installed' usually means the plugin line in config.yml does not match what pvtr list shows. After pvtr install --local it is local/ followed by the binary's name.",
+      "differs": "\"requested plugin that is not installed\" means the plugin line in config.yml does not match pvtr list. After pvtr install --local it is local/ followed by the binary's name.",
       "note": "Exit 0 here means the run finished, not that anything passed: nothing was checked. Lesson 9's plugin replaces the placeholder with a real step, ReadmeExists in readme-check/evaluation_plans/reusable_steps. That one function is the whole difference between this lesson and that one.",
       "prep": "cp \"$TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
       "before": "# from a clone of this repository, if you skipped the last lesson\ncp readme-check/readme-demo.catalog.yaml catalog.yaml"
