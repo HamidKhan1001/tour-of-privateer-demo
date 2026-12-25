@@ -64,6 +64,7 @@ The look follows the Privateer docs site: its colours, its fonts (copied from `s
 | `lessons.json` | All lessons. How to add one: [LESSONS.md](LESSONS.md) |
 | `verify.py`, `tour.py` | Run the lessons against a binary (CI check, and a terminal walkthrough) |
 | `tutorial_check.py`, `docs_check.py`, `lessons_check.py` | The other checks above |
+| `export_site.py`, `site-format/` | Writes a part as a page in the Privateer site's Markdown format; CI checks it with `tutorial_check.py` |
 | `build.py`, `template.html`, `fonts/` | Build the page (`build.py --data DIR --out FILE` builds a preview from other result files) |
 | `plugin.py`, `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
 | `version_matrix.py` | First `pvtr` release that knows each documented command: [version-matrix.md](version-matrix.md) |

@@ -45,6 +45,8 @@ Today: one `lessons.json` and a Python script that builds one HTML file. That is
 - **Lessons as Markdown files with front matter inside `privateerproj/site`**, rendered by Hugo. Docs authors would not need a new tool, and the Tour would share the site's look and navigation. The checker would read the same files.
 - **A separate app** (this prototype's shape). Easier to experiment with, harder to keep in step with the site.
 
+A first step is already here: `export_site.py` writes a part as a page in the site's own format (`site-format/look-around.md`), and CI runs it through the same checker as the first-run tutorial. It only works for lessons that stand alone, so a real version would need the lesson format to drop hidden setup.
+
 **Proposed:** Markdown with front matter in the site repo, with `verify.py` reading it. The prototype's `lessons_check.py` and `LESSONS.md` are a first version of the author experience. **Open:** whether the Tour should live in the site repo or beside it.
 
 ### 3. How does it stay current?

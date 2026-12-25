@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       verify: ${{ steps.verify.outcome }}
+      exported: ${{ steps.exported.outcome }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -40,6 +41,8 @@ jobs:
           cache: false
       - name: Check the lesson file for author mistakes
         run: python3 lessons_check.py
+      - name: Export Look around in the site's format, and check the committed copy is current
+        run: python3 export_site.py 1 --out site-format/look-around.md && git diff --exit-code site-format
       - name: Build pvtr from main
         run: cd pvtr-src && go build -o ../pvtr-bin .
       - name: Run every lesson against the real binary
@@ -57,6 +60,10 @@ jobs:
           # the token GitHub Actions gives this run; it can read public repositories
           TOUR_GITHUB_TOKEN: ${{ github.token }}
         run: python3 tutorial_check.py site-src/content/tutorials/first-run.md --owner privateerproj --repo site --json tutorial-check.json
+      - name: Run the exported page the way the site's own tutorial is checked
+        id: exported
+        continue-on-error: true
+        run: python3 tutorial_check.py site-format/look-around.md --json export-check.json
       - name: Say where the site and pvtr disagree
         if: steps.docs.outcome == 'failure' || steps.tutorial.outcome == 'failure'
         env:
@@ -73,7 +80,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Build the page with the captured results
         run: python3 build.py
-      - run: mkdir _site && cp -r fonts og.png index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true)
+      - run: mkdir _site && cp -r fonts site-format og.png index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true)
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
@@ -97,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fail if a lesson no longer matches pvtr main
-        if: needs.check.outputs.verify == 'failure'
+        if: needs.check.outputs.verify == 'failure' || needs.check.outputs.exported == 'failure'
         run: |
-          echo "A lesson no longer matches pvtr main. results.json on the published page shows which."
+          echo "A lesson, or the exported site page, no longer matches pvtr main. results.json on the published page shows which lesson."
           exit 1

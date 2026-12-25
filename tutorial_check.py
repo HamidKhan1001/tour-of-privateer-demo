@@ -16,7 +16,7 @@ that call the GitHub API are reported as skipped, not failed. The token is passe
 the environment and removed from anything this script prints or saves.
 
 How a line is compared: timestamps are dropped, runs of spaces collapse, digits match any
-digits, and <placeholders> match any text. A line that starts with "..." is skipped. A line
+digits, <placeholders> match any text, and "..." inside a line matches anything. A line that starts with "..." is skipped. A line
 that only shows an example result for someone else's repository ("[ERROR] OSPS-...") is a
 soft check: reported, but it does not fail the run.
 """
@@ -74,8 +74,14 @@ def norm(s):
 
 
 def line_regex(expected):
-    parts = re.split(r"(<[^>]+>|\d+)", norm(expected))
-    return re.compile("".join(".+" if p.startswith("<") and p.endswith(">") else (r"\d+" if p.isdigit() else re.escape(p)) for p in parts))
+    parts = re.split(r"(<[^>]+>|\d+|\.\.\.)", norm(expected))
+    def piece(p):
+        if p.startswith("<") and p.endswith(">"):
+            return ".+"
+        if p == "...":
+            return ".*"
+        return r"\d+" if p.isdigit() else re.escape(p)
+    return re.compile("".join(piece(p) for p in parts))
 
 
 def compare(expected_block, actual):

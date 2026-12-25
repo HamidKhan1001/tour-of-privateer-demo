@@ -421,6 +421,9 @@ function evidence() {
   <h2>${ic('list')}3. Every command in the site docs</h2>
   ${D ? `<p>${D.total} <span class="mono">pvtr</span> command lines in the site docs were checked with <span class="mono">pvtr &lt;command&gt; --help</span>: ${D.bad} ${D.bad === 1 ? 'problem' : 'problems'}.</p>${(D.findings || []).map(f => `<div class="diff"><div class="row"><b>${esc(f.file)}:${f.line}</b><code>${esc(f.command)}</code></div><div class="row bad"><b>problem</b><span>${esc(f.problems.join('; '))}</span></div>${knownFix(f)}</div>`).join('')}
   <p class="muted">This only proves that a command and its flags exist. It cannot tell whether a command does what the docs say, which is what checks 1 and 2 are for.</p>` : '<p class="muted">The docs check has not run for this copy.</p>'}
+  <h2>${ic('braces')}4. A path into the site</h2>
+  <p>The first part, as a page in the Privateer site's own Markdown format: <a href="site-format/look-around.md">look-around.md</a>. It is generated from the same lessons, and it is run with the checker used for the site's first-run tutorial. Nothing in it is written twice.</p>
+  <p class="muted">Only parts whose lessons stand alone export. The others use a hidden step to install a plugin, which a site tutorial cannot hide.</p>
   <h2>${ic('play')}Run it yourself</h2>
   <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">terminal</span></div><pre><span class="prompt">$ </span>git clone ${REPO}
 <span class="prompt">$ </span>cd tour-of-privateer-demo
