@@ -119,7 +119,7 @@ jobs:
       - name: Build the page with the captured results
         run: python3 build.py
       - run: mkdir _site && cp -r fonts site-format og.png index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true) && (cp results-windows.json _site/ || true)
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
