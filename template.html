@@ -186,6 +186,18 @@ td { padding:10px; border-bottom:1px solid var(--border); vertical-align:top; } 
 .verdict .chip.fail { color:var(--lv-err); background:rgba(255,143,132,.12); border-color:rgba(255,143,132,.4); }
 .verdict .chip.none { color:var(--term-dim); background:transparent; border-color:#2c3e55; }
 .verdict .meta { margin-left:auto; color:var(--term-dim); font:400 12px var(--font-mono); }
+.replay .rp-out { min-height:52px; }
+.replay .rp-row { display:flex; gap:8px; align-items:flex-start; padding:0 16px 12px; font:13.5px/1.65 var(--font-mono); }
+.replay .rp-row .prompt { padding-top:1px; }
+.replay textarea { flex:1; min-width:0; resize:none; background:transparent; color:var(--term-fg); border:0; border-bottom:1px dashed #2c3e55; font:inherit; padding:0 0 2px; outline:none; overflow:hidden; }
+.replay textarea:focus-visible { border-bottom-color:var(--lv-info); }
+.replay textarea::placeholder { color:var(--term-dim); }
+.replay .rp-btns { display:flex; gap:6px; flex-wrap:wrap; padding:0 16px 14px; }
+.replay .rp-btns button { font:500 12.5px var(--font-sans); background:transparent; color:var(--term-fg); border:1px solid #2c3e55; border-radius:7px; padding:4px 11px; cursor:pointer; }
+.replay .rp-btns button:hover, .replay .rp-btns button:focus-visible { color:var(--lv-info); border-color:var(--lv-info); }
+.replay .rp-btns button.go { background:var(--lv-info); color:#07211d; border-color:var(--lv-info); font-weight:600; } .replay .rp-btns button.go:hover { color:#07211d; filter:brightness(1.08); }
+.replay .rp-note { border-top:1px solid #1e2f45; padding:9px 16px; font:12.5px/1.5 var(--font-sans); color:var(--term-dim); background:rgba(255,255,255,.02); }
+.replay .rp-note b { color:var(--term-fg); font-weight:600; }
 .box { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:12px 16px; margin:18px 0 0; font-size:14.5px; display:flex; gap:12px; }
 .box .ic { width:18px; height:18px; margin-top:3px; flex:none; color:var(--accent); }
 .box b { display:block; font-family:var(--font-display); font-weight:500; margin-bottom:2px; }
@@ -448,6 +460,42 @@ function printed(l) {
   ${r.pass ? '' : `<div class="callout" style="margin:0;border-radius:0;border-left-width:0">${ic('alert')}<span>${esc(r.problems.join('; '))}</span></div>`}<pre class="scroll">${colorize(r.output || '(no output)')}</pre></div>`;
 }
 
+// A replay is not an execution. It types the lesson's command and prints the output that verify.py
+// captured from a real pvtr run, so what appears here is whatever CI last saw.
+function replay(l) {
+  const r = resOf(l.id);
+  if (!r || !r.output) return '';
+  const when = `${esc(pvtrName())}${R.pvtr_commit ? ' @ ' + esc(short(R.pvtr_commit)) : ''}, ${esc(R.checked_at)}`;
+  return `<div class="label">${ic('play')}Try it here first</div>
+  <div class="term replay" id="rp"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">replay</span></div>
+    <pre class="rp-out" id="rp-out" aria-live="polite"><span class="cm">Type the command, or press "Fill it in". Nothing runs in your browser.</span></pre>
+    <div class="rp-row"><span class="prompt">$ </span><textarea id="rp-in" rows="${Math.min(l.command.split('\n').length, 4)}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the lesson command" placeholder="${esc(l.command.split('\n')[0].slice(0, 60))}"></textarea></div>
+    <div class="rp-btns"><button type="button" class="go" id="rp-run">Run</button><button type="button" id="rp-fill">Fill it in</button><button type="button" id="rp-reset">Reset</button></div>
+    <div class="rp-note"><b>This is a replay.</b> The output is what a real run printed (${when}). ${l.setup ? 'It assumes the setup above is done. ' : ''}To run it for real, use your own terminal.</div></div>`;
+}
+function bindReplay(l) {
+  const $o = $('#rp-out'), $i = $('#rp-in'); if (!$o) return;
+  const r = resOf(l.id), norm = s => s.replace(/\s+/g, ' ').trim(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = null;
+  const reset = () => { clearTimeout(timer); $o.innerHTML = '<span class="cm">Type the command, or press "Fill it in". Nothing runs in your browser.</span>'; $i.value = ''; $i.disabled = false; };
+  const run = () => {
+    const typed = $i.value; if (!norm(typed)) { $i.focus(); return; }
+    clearTimeout(timer);
+    const echo = withPrompts(typed);
+    if (norm(typed) !== norm(l.command)) {
+      $o.innerHTML = echo + '\n<span class="lv-warn">This replay only knows the lesson\'s command.</span> <span class="cm">Press "Fill it in" to see it.</span>'; return;
+    }
+    const lines = colorize(r.output).split('\n'), tail = /exit code:/.test(l.command) ? '' : `\n<span class="cm">(exit code ${r.exit})</span>`;
+    $i.disabled = true; $o.innerHTML = echo + '\n'; let k = 0;
+    const step = () => { $o.innerHTML = echo + '\n' + lines.slice(0, ++k).join('\n') + (k >= lines.length ? tail : ''); if (k < lines.length) timer = setTimeout(step, calm ? 0 : 45); else { $i.disabled = false; $i.value = ''; } };
+    step();
+  };
+  $('#rp-run').onclick = run;
+  $('#rp-fill').onclick = () => { $i.value = l.command; $i.focus(); };
+  $('#rp-reset').onclick = reset;
+  $i.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && l.command.indexOf('\n') < 0) { e.preventDefault(); run(); } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } };
+}
+
 function lesson(n) {
   const seen = new Set(), l = L[n], pi = partOf(l.id), prev = L[n - 1], next = L[n + 1];
   const strip = L.map((x, i) => `${i ? '<span class="sep"></span>' : ''}<a href="#lesson/${esc(x.id)}" class="${state(x.id)} ${i === n ? 'cur' : ''}" ${i === n ? 'aria-current="step"' : ''} title="${esc(x.title)}">${i + 1}</a>`).join('');
@@ -459,6 +507,7 @@ function lesson(n) {
   ${l.before ? `<div class="label">${ic('terminal')}Install the plugin</div>${termBlock('terminal', withPrompts(l.before), 'b')}` : ''}
   ${l.setup ? `<div class="label">${ic('terminal')}First, in an empty folder</div>${termBlock('terminal', withPrompts(l.setup), 's')}` : ''}
   <div class="label">${ic('terminal')}Run this</div>${termBlock('terminal', withPrompts(l.command), 'c')}
+  ${replay(l)}
   <div class="label">${ic('eye')}You should see</div>${termBlock('expected', colorize(l.expected_output), '')}
   ${printed(l)}
   ${l.happened ? `<div class="box">${ic('eye')}<span><b>What just happened</b>${gl(l.happened, seen)}</span></div>` : ''}
@@ -486,6 +535,7 @@ function render() {
     const s = b.querySelector('span'); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy', 1300);
   });
   if (cur.page === 'lesson') {
+    bindReplay(L[cur.n]);
     $('#prev').onclick = () => { location.hash = cur.n ? '#lesson/' + L[cur.n - 1].id : '#overview'; };
     $('#next').onclick = () => { done.add(L[cur.n].id); store.set('tour-done', [...done]); location.hash = L[cur.n + 1] ? '#lesson/' + L[cur.n + 1].id : '#evidence'; };
   }

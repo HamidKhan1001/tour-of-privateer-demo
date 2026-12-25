@@ -68,7 +68,7 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 
 ## What this is not
 
-- It does not run commands for you in the browser. Learners run them in their own terminal, and the page tells them what they should see.
+- It does not run commands for you in the browser. Each lesson has a replay box that types the command and prints the output a real run captured, and it says so on the page. Learners run the commands in their own terminal.
 - It covers fourteen lessons from one topic (run plugins with the CLI): from `pvtr version`, to a first passing result with no token, to reading the result file, seeing pvtr refuse a changed plugin, and generating and running a plugin of your own. It is a prototype of the lesson format and the checking, not the full platform.
 - The lessons that need the network (`pvtr info`, installing the scanner) can fail offline. The readme-check lessons need Go to build the plugin once; `verify.py` does that for you and marks them failed with a clear message if Go is missing.
 - Progress is stored in the browser (`localStorage`) only.
@@ -86,6 +86,9 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 | `docs_check.py` | Checks that every pvtr command and flag in a docs folder exists |
 | `version_matrix.py` | Finds the first pvtr release that knows each documented command; results in [version-matrix.md](version-matrix.md) |
 | `plugin.py` | Builds `readme-check/` once so lessons can install it; used by `verify.py` and `tour.py` |
+| `lessons_check.py` | Checks `lessons.json` for author mistakes (missing fields, bad ids, an unclosed heredoc, a token pasted by accident) without running anything |
+| `LESSONS.md` | How to add a lesson |
+| `DESIGN.md` | The choices for turning this prototype into a platform, and what I do not know |
 | `tutorial_check.py` | Runs a site tutorial as written and reports where the page and pvtr disagree |
 | `readme-check/` | A tiny plugin that needs no token: fails with no `README.md`, passes once you create one. Idea from Harsh Popat; see [readme-check/README.md](readme-check/README.md) |
 | `repro/step6.sh` | Follows the how-to's steps 1 to 6 as written and shows where it breaks |

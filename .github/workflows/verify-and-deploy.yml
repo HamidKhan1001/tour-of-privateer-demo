@@ -36,6 +36,8 @@ jobs:
         with:
           go-version-file: pvtr-src/go.mod
           cache: false
+      - name: Check the lesson file for author mistakes
+        run: python3 lessons_check.py
       - name: Build pvtr from main
         run: cd pvtr-src && go build -o ../pvtr-bin .
       - name: Run every lesson against the real binary
