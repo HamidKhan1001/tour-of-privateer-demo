@@ -180,8 +180,9 @@
       "windows": {
         "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
         "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
-        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
-        "command": "pvtr run -l info; echo \"exit code: $LASTEXITCODE\""
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr run -l info; echo \"exit code: $LASTEXITCODE\"",
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
     },
     {
@@ -207,8 +208,9 @@
       "windows": {
         "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
         "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
-        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
-        "command": "\"# My project\" | Set-Content my-project/README.md; pvtr run -l info; echo \"exit code: $LASTEXITCODE\""
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "\"# My project\" | Set-Content my-project/README.md; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"",
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
     },
     {
@@ -236,8 +238,9 @@
       "windows": {
         "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
         "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
-        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
-        "command": "pvtr run *> $null; ls evaluation_results/my-project; Select-String -Path evaluation_results/my-project/my-project.yaml -Pattern '^ +(- )?(result|entry-id|message):' | ForEach-Object { $_.Line }"
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr run *> $null; ls evaluation_results/my-project; Select-String -Path evaluation_results/my-project/my-project.yaml -Pattern '^ +(- )?(result|entry-id|message):' | ForEach-Object { $_.Line }",
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
     },
     {
@@ -266,8 +269,9 @@
       "windows": {
         "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
         "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
-        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
-        "command": "pvtr verify; echo \"exit code: $LASTEXITCODE\"\nAdd-Content ~/.privateer/bin/local/readme-check.exe \"x\"\npvtr verify; echo \"exit code: $LASTEXITCODE\"\npvtr run; echo \"exit code: $LASTEXITCODE\""
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr verify; echo \"exit code: $LASTEXITCODE\"\nAdd-Content ~/.privateer/bin/local/readme-check.exe \"x\"\npvtr verify; echo \"exit code: $LASTEXITCODE\"\npvtr run; echo \"exit code: $LASTEXITCODE\"",
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readme-check.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
     },
     {
@@ -321,8 +325,9 @@
       "windows": {
         "prep": "Copy-Item \"$env:TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
         "before": "# from a clone of this repository, if you skipped the last lesson\nCopy-Item readme-check/readme-demo.catalog.yaml catalog.yaml",
-        "setup": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>$null\nmkdir p | Out-Null\n@'\ntargets:\n  p:\n    plugin: local/readmedemo\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./p\n'@ | Set-Content config.yml",
-        "command": "Push-Location my-plugin; go build -o ../readmedemo.exe .; Pop-Location; pvtr install --local ./readmedemo.exe; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"\nSelect-String -Path evaluation_results/p/p.yaml -Pattern '(result|message): .+' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique"
+        "setup": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>$null\nmkdir p | Out-Null\n@'\ntargets:\n  p:\n    plugin: local/readmedemo.exe\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./p\n'@ | Set-Content config.yml",
+        "command": "Push-Location my-plugin; go build -o ../readmedemo.exe .; Pop-Location; pvtr install --local ./readmedemo.exe; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"\nSelect-String -Path evaluation_results/p/p.yaml -Pattern '(result|message): .+' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique",
+        "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readmedemo.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
     }
   ],

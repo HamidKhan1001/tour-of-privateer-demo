@@ -51,9 +51,9 @@ for n, l in enumerate(lessons, 1):
             err(tag, "'windows' must be an object (it may be empty: {} means the same commands work in PowerShell)")
         else:
             for k, v in w.items():
-                if k not in ("setup", "before", "command", "prep", "expected_contains", "expected_exit"):
+                if k not in ("setup", "before", "command", "prep", "expected_contains", "expected_exit", "differs", "note"):
                     err(tag, f"windows has an unknown field '{k}'")
-                elif k in ("setup", "before", "command", "prep") and not isinstance(v, str):
+                elif k in ("setup", "before", "command", "prep", "differs", "note") and not isinstance(v, str):
                     err(tag, f"windows.{k} must be a string")
     for k in l:
         if k not in REQUIRED and k not in OPTIONAL_STR and k != "windows":
