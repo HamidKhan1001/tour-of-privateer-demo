@@ -8,7 +8,7 @@ Nothing is faked: if pvtr changes, a lesson turns red.
 usage: tour.py <path-to-pvtr-binary> [--auto]     (--auto = no pauses)
 """
 import json, os, subprocess, sys, tempfile, time
-from plugin import needs_plugin, readme_check_bin
+from plugin import needs_plugin, readme_check_bin, go_env
 
 args = [a for a in sys.argv[1:] if a != "--auto"]
 auto = "--auto" in sys.argv
@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as d:
     os.symlink(binary, os.path.join(bindir, "pvtr"))
     env = dict(os.environ, HOME=home, PATH=bindir + os.pathsep + os.environ["PATH"])
     for k in [k for k in env if k.startswith("PVTR_")]: del env[k]
+    go_env(env, os.path.dirname(os.path.abspath(__file__)))
     for n, l in enumerate(data["lessons"], 1):
         # every lesson starts in a fresh empty folder, as its text says (same as verify.py)
         work = os.path.join(d, f"work{n}"); os.mkdir(work)

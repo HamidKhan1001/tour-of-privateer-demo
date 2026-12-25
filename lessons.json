@@ -185,6 +185,97 @@
       "happened": "You created the README that the check asked for and ran the same config again. This time the requirement passed, pvtr said so, and the exit code is 0.",
       "differs": "If it still fails, check that README.md is inside the my-project folder, not next to config.yml.",
       "before": "# only if you skipped the last lesson, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
+    },
+    {
+      "id": "results-file",
+      "title": "Read the result file",
+      "idea": "The terminal output is for you. The result file is for tools, and it carries more.",
+      "text": "Every run writes two files per target. The log is what you saw on screen. The YAML is the full evaluation. Run the failing check from lesson 9, then pull the useful lines out of the YAML.",
+      "needs": "The readme-check plugin from lesson 9 (the setup below installs it for you if you skipped it).",
+      "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check",
+      "setup": "mkdir my-project\ncat > config.yml <<'EOF'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\nEOF",
+      "prep": "cp \"$READMECHECK_BIN\" ./readme-check && pvtr install --local ./readme-check",
+      "command": "pvtr run >/dev/null 2>&1; ls evaluation_results/my-project; grep -E '^ +(- )?(result|entry-id|message):' evaluation_results/my-project/my-project.yaml",
+      "expected_exit": 0,
+      "expected_contains": [
+        "my-project.yaml",
+        "my-project.log",
+        "entry-id: DEMO-DOC-01.01",
+        "result: Failed",
+        "no README.md"
+      ],
+      "expected_output": "my-project.log\nmy-project.yaml\n  result: Failed\n    result: Failed\n      result: Failed\n      message: no README.md in ./my-project. Create one, then run again.\n        entry-id: DEMO-DOC-01\n          entry-id: DEMO-DOC-01.01\n        result: Failed\n        message: no README.md in ./my-project. Create one, then run again.",
+      "happened": "pvtr run wrote evaluation_results/my-project/. The .log file is the text you saw. The .yaml file is a Gemara evaluation log: the result for the whole suite, for each control, and for each requirement, with the message and the recommendation. The grep kept only the result, requirement id and message lines.",
+      "differs": "No .yaml file means the run stopped before it finished, for example on a missing token (lesson 8). If grep prints nothing, check that the run really happened in this folder.",
+      "note": "The indentation shows the nesting: suite, control (DEMO-DOC-01), requirement (DEMO-DOC-01.01). The example config that pvtr generate-plugin writes lists an output option with yaml, json, sarif and gemara."
+    },
+    {
+      "id": "verify-plugin",
+      "title": "Does pvtr trust the plugin?",
+      "idea": "A plugin is a program that runs on your machine. pvtr checks it has not changed before it starts it.",
+      "text": "When a plugin is installed, pvtr records its SHA-256 digest. pvtr verify compares the file on disk with that record, and pvtr run does the same check before it launches anything. Here you change one byte of an installed plugin on purpose and watch both refuse it.",
+      "needs": "The readme-check plugin installed (the setup installs it). This changes your own installed copy of that demo plugin only. To undo it, install it again.",
+      "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check",
+      "setup": "mkdir my-project\ncat > config.yml <<'EOF'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\nEOF",
+      "prep": "cp \"$READMECHECK_BIN\" ./readme-check && pvtr install --local ./readme-check",
+      "command": "pvtr verify; echo \"exit code: $?\"\necho x >> ~/.privateer/bin/local/readme-check\npvtr verify; echo \"exit code: $?\"\npvtr run; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "verified",
+        "modified",
+        "exit code: 0",
+        "exit code: 1",
+        "exit code: 4",
+        "refusing to run"
+      ],
+      "expected_output": "PLUGIN             VERSION SIGNED STATUS\nlocal/readme-check local   no     verified\n...\nexit code: 0\nPLUGIN             VERSION SIGNED STATUS\nlocal/readme-check local   no     modified\n\nlocal/readme-check@local binary at ... does not match the digest recorded at install (got sha256:..., want sha256:...); it may have been tampered with. ...\nexit code: 1\n[ERROR] refusing to run my-project: plugin failed verification: ...\nexit code: 4",
+      "happened": "The first verify matched the digest recorded at install. After you appended a byte, verify said modified and exited 1, so you can use it as a CI step. pvtr run then refused to start the plugin and exited 4.",
+      "differs": "If the echo line fails with 'No such file', your plugin folder is somewhere else. pvtr env prints the path. To put things right, run pvtr install --local ./readme-check again.",
+      "note": "This plugin is local, so it is unsigned. Plugins from grc.store are signed, and setting require-signed-plugins makes pvtr refuse unsigned ones. The check catches a binary that changed, not someone who can also rewrite plugins.json, as the pvtr verify help says."
+    },
+    {
+      "id": "generate-plugin",
+      "title": "Generate your own plugin",
+      "idea": "A catalog is a list of requirements. pvtr can turn one into a plugin that is ready to fill in.",
+      "text": "Give pvtr a catalog and it writes a whole Go plugin for it, with one placeholder step for every requirement. You will use the small catalog behind lesson 9.",
+      "needs": "Go, and network access for the first run (it downloads templates and Go modules). A clone of this repository, for the catalog file.",
+      "before": "# from a clone of this repository\ncp readme-check/readme-demo.catalog.yaml catalog.yaml",
+      "prep": "cp \"$TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
+      "command": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>/dev/null; echo \"exit code: $?\"; ls my-plugin",
+      "expected_exit": 0,
+      "expected_contains": [
+        "exit code: 0",
+        "main.go",
+        "evaluation_plans",
+        "data"
+      ],
+      "expected_output": "exit code: 0\nMakefile\nREADME.md\nTESTING.md\ndata\nevaluation_plans\nexample-config.yml\ngo.mod\ngo.sum\nmain.go",
+      "happened": "pvtr downloaded the plugin templates, filled them in from your catalog, and ran go mod tidy. The 2>/dev/null hides the git clone progress that pvtr prints on stderr; leave it off to see it. evaluation_plans/ holds one step per requirement, and every step is a placeholder.",
+      "differs": "A Go or network error means go mod tidy could not download modules. A missing field error means one of --source-path, --service-name or --organization was left out; pvtr exits 4 for that.",
+      "note": "The site's build-a-plugin guide walks through the same scaffold and then shows how to write real steps. The next lesson builds this one and runs it."
+    },
+    {
+      "id": "run-your-plugin",
+      "title": "Build it and run it",
+      "idea": "A fresh scaffold already runs end to end. It just has nothing to say yet.",
+      "text": "Build the plugin you just generated, install it from the local file, and run it. Every requirement should come back as Not Run, because every step is still a placeholder.",
+      "needs": "Go, and the plugin generated in the last lesson (the setup below generates it again so this lesson stands alone).",
+      "setup": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>/dev/null\nmkdir p\ncat > config.yml <<'EOF'\ntargets:\n  p:\n    plugin: local/readmedemo\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./p\nEOF",
+      "command": "(cd my-plugin && go build -o ../readmedemo .) && pvtr install --local ./readmedemo && pvtr run -l info; echo \"exit code: $?\"\ngrep -E '(result|message): .+' evaluation_results/p/p.yaml | sed 's/^ *//' | sort -u",
+      "expected_exit": 0,
+      "expected_contains": [
+        "Installed local plugin",
+        "completed successfully",
+        "exit code: 0",
+        "result: Not Run",
+        "message: Not implemented"
+      ],
+      "expected_output": "Installed local plugin readmedemo as local/readmedemo\n[INFO]  Plugin for p completed successfully\n...\nexit code: 0\nmessage: Not implemented\nresult: Not Run",
+      "happened": "You built a plugin from a catalog, installed it, and pvtr ran it like any other. Every requirement reported Not Run with the message Not implemented, and pvtr exited 0.",
+      "differs": "'plugin not installed' usually means the plugin line in config.yml does not match what pvtr list shows. After pvtr install --local it is local/ followed by the binary's name.",
+      "note": "Exit 0 here means the run finished, not that anything passed: nothing was checked. Lesson 9's plugin replaces the placeholder with a real step, ReadmeExists in readme-check/evaluation_plans/reusable_steps. That one function is the whole difference between this lesson and that one.",
+      "prep": "cp \"$TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
+      "before": "# from a clone of this repository, if you skipped the last lesson\ncp readme-check/readme-demo.catalog.yaml catalog.yaml"
     }
   ],
   "parts": [
@@ -214,6 +305,16 @@
         "run-no-token",
         "readme-fail",
         "readme-pass"
+      ]
+    },
+    {
+      "title": "Go deeper",
+      "blurb": "Read the result file, see how pvtr protects you from a changed plugin, then generate and run a plugin of your own.",
+      "lessons": [
+        "results-file",
+        "verify-plugin",
+        "generate-plugin",
+        "run-your-plugin"
       ]
     }
   ],

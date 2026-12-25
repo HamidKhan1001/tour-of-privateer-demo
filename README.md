@@ -12,9 +12,9 @@ A GitHub Action rebuilds `pvtr` from main every day, re-runs all lessons and rep
 
 ## The page
 
-![The overview page: route chart of the ten lessons, status panels, findings](screenshots/overview-light.png)
+![The overview page: route chart of the lessons, status panels, findings](screenshots/overview-light.png)
 
-A lesson page shows the command, what you should see, what pvtr really printed on the last run, and what to do if yours differs:
+A lesson page shows the command, what you should see, what pvtr really printed on the last run, and what to do if yours differs (this one is lesson 12, where a changed plugin is refused):
 
 ![A lesson page](screenshots/lesson.png)
 
@@ -69,7 +69,7 @@ This is the kind of mistake the lesson checks are meant to catch before a beginn
 ## What this is not
 
 - It does not run commands for you in the browser. Learners run them in their own terminal, and the page tells them what they should see.
-- It covers ten lessons from one topic (run plugins with the CLI), from `pvtr version` to a first passing result with no token. It is a prototype of the lesson format and the checking, not the full platform.
+- It covers fourteen lessons from one topic (run plugins with the CLI): from `pvtr version`, to a first passing result with no token, to reading the result file, seeing pvtr refuse a changed plugin, and generating and running a plugin of your own. It is a prototype of the lesson format and the checking, not the full platform.
 - The lessons that need the network (`pvtr info`, installing the scanner) can fail offline. The readme-check lessons need Go to build the plugin once; `verify.py` does that for you and marks them failed with a clear message if Go is missing.
 - Progress is stored in the browser (`localStorage`) only.
 - `pvtr info` needs network access to grc.store, so that lesson can fail offline. The others do not need a network.

@@ -11,7 +11,7 @@ With --json, the real output of every lesson is saved too, so the tour page
 can show what pvtr actually printed, not what the lesson author typed.
 """
 import datetime, json, os, re, subprocess, sys, tempfile
-from plugin import needs_plugin, readme_check_bin
+from plugin import needs_plugin, readme_check_bin, go_env
 
 args = sys.argv[1:]
 def opt(name):
@@ -42,6 +42,7 @@ for n, l in enumerate(lessons, 1):
         env = dict(os.environ, HOME=home, PATH=bindir + os.pathsep + os.environ["PATH"])
         for k in [k for k in env if k.startswith("PVTR_")]:
             del env[k]
+        go_env(env, here)
         problems = []
         if plugin_bin:
             env["READMECHECK_BIN"] = plugin_bin
@@ -57,9 +58,15 @@ for n, l in enumerate(lessons, 1):
             if s.returncode:
                 problems.append("setup failed: " + (s.stdout + s.stderr).strip()[:80])
         # stderr is merged into stdout so the captured output reads in the order a terminal shows it
-        p = subprocess.run(l["command"], shell=True, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
+        try:
+            p = subprocess.run(l["command"], shell=True, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=400)
+        except subprocess.TimeoutExpired as e:
+            # a slow hub must show up as a failed lesson, not crash the whole run
+            partial = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+            p = subprocess.CompletedProcess(l["command"], 124, partial, "")
+            problems.append("timed out after 400s")
         out = p.stdout
-        if p.returncode != l["expected_exit"]:
+        if p.returncode != l["expected_exit"] and p.returncode != 124:
             problems.append(f"exit {p.returncode}, wanted {l['expected_exit']}")
         for want in l["expected_contains"]:
             if want not in out:
@@ -68,7 +75,7 @@ for n, l in enumerate(lessons, 1):
         clean = out.replace(d, "<tmp>").replace(home, "~")
         clean = re.sub(r"\x1b\[[0-9;]*m", "", clean).rstrip()
         results.append({"id": l["id"], "pass": not problems, "exit": p.returncode,
-                        "problems": problems, "output": clean[:2500]})
+                        "problems": problems, "output": clean[:6000]})
         print(f"[{'PASS' if not problems else 'FAIL'}] {n}. {l['title']}" + ("" if not problems else "  <- " + "; ".join(problems)))
 print(f"\n{len(lessons) - failed} of {len(lessons)} lessons pass")
 if out_json:

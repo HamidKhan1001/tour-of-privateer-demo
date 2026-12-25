@@ -28,3 +28,17 @@ def readme_check_bin(here):
 
 def needs_plugin(lessons):
     return any("READMECHECK_BIN" in l.get("prep", "") for l in lessons)
+
+
+def go_env(env, here):
+    """Lessons run with a throwaway HOME, which would make Go download every module again.
+    Point Go's caches at the real ones, and tell lessons where this repository is ($TOUR_DIR)."""
+    env["TOUR_DIR"] = here
+    try:
+        for k in ("GOMODCACHE", "GOCACHE", "GOTOOLCHAIN"):
+            v = os.environ.get(k) or subprocess.run(["go", "env", k], capture_output=True, text=True).stdout.strip()
+            if v:
+                env[k] = v
+    except FileNotFoundError:
+        pass
+    return env

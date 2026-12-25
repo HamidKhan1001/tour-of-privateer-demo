@@ -109,7 +109,7 @@ p { margin:0 0 14px; max-width:68ch; } .muted { color:var(--muted); }
 @media (min-width:1100px) { .hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:22px; align-items:center; } .hero .chartbox .chart { margin-top:0; } .hero .cta .btn { padding:9px 14px; } }
 .cta { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
 .btn { display:inline-flex; gap:8px; align-items:center; padding:10px 18px; border-radius:10px; font:500 14px var(--font-sans); border:1px solid transparent; cursor:pointer; background:var(--accent); color:#fff; } .btn:hover { background:var(--accent-strong); text-decoration:none; }
-html.dark .btn { color:#07211d; }
+html.dark .btn:not(.ghost) { color:#07211d; }
 .btn.ghost { background:var(--bg); color:var(--fg); border-color:var(--border); } .btn.ghost:hover { border-color:var(--accent); background:var(--bg); }
 .chart { display:block; width:100%; height:auto; margin-top:10px; overflow:visible; }
 .chart .route { fill:none; stroke:var(--muted); stroke-width:2; stroke-dasharray:2 7; stroke-linecap:round; opacity:.7; }
@@ -281,7 +281,9 @@ const P = {
   dot:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/>', merge:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
-const PART_ICON = ['compass', 'sliders', 'flag'];
+const PART_ICON = ['compass', 'sliders', 'flag', 'braces'];
+const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen'];
+const words = n => NUM[n] || String(n);
 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
@@ -308,18 +310,18 @@ function sideHtml(cur) {
   return h;
 }
 
-// Route chart: the ten lessons as waypoints on a course, coloured by today's verification.
+// Route chart: the lessons as waypoints on a course, coloured by today's verification.
 function routeChart() {
-  const pts = [[34,222],[92,188],[150,214],[210,164],[262,118],[318,146],[372,96],[422,58],[462,98],[498,46]];
+  const N = L.length, pts = L.map((_, i) => [Math.round(34 + i * 464 / (N - 1)), Math.round(212 - 160 * i / (N - 1) + (i % 2 ? -24 : 8))]);
   const cr = (a) => { let d = `M${a[0][0]},${a[0][1]}`; for (let i = 0; i < a.length - 1; i++) { const p0 = a[i-1] || a[i], p1 = a[i], p2 = a[i+1], p3 = a[i+2] || p2;
     d += ` C${(p1[0] + (p2[0]-p0[0])/6).toFixed(1)},${(p1[1] + (p2[1]-p0[1])/6).toFixed(1)} ${(p2[0] - (p3[0]-p1[0])/6).toFixed(1)},${(p2[1] - (p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`; } return d; };
   const nDone = L.filter(l => done.has(l.id)).length, at = Math.min(nDone, L.length - 1);
   const wps = L.map((l, n) => `<a class="wp ${state(l.id)}" href="#lesson/${esc(l.id)}" tabindex="0"><title>${n + 1}. ${esc(l.title)}</title><circle cx="${pts[n][0]}" cy="${pts[n][1]}" r="13"/><text x="${pts[n][0]}" y="${pts[n][1]}">${n + 1}</text></a>`).join('');
-  const labels = DATA.parts.map(p => { const [x, y] = pts[byId[p.lessons[0]]]; return `<text class="plabel" x="${x - 13}" y="${y + 38}">${esc(p.title)}</text>`; }).join('');
+  const labels = DATA.parts.map(p => { const [x] = pts[byId[p.lessons[0]]]; return `<text class="plabel" x="${x - 13}" y="256">${esc(({"Get a first result":"First result"})[p.title] || p.title.replace("Set up a run","Set up"))}</text>`; }).join('');
   const sx = pts[at][0], sy = pts[at][1] - 30;
   const ship = `<g class="ship" transform="translate(${sx},${sy})"><path class="sail" d="M0,-12 L9,4 L0,4 Z"/><path class="sail" d="M-1.5,-9 L-9,4 L-1.5,4 Z"/><path class="hull" d="M-11,6 L11,6 L7,12 L-7,12 Z"/></g>`;
   const rose = `<g transform="translate(486,236)"><circle class="rose" r="15"/><path class="rose" d="M0,-19 L0,19 M-19,0 L19,0"/><path d="M0,-15 L3.5,0 L0,15 L-3.5,0 Z" fill="var(--brass)" opacity=".85"/><text class="rose-n" y="-23">N</text></g>`;
-  return `<svg class="chart" viewBox="0 0 520 262" role="img" aria-label="Route chart of the ten lessons. Waypoint colour shows whether the lesson verified against the real pvtr.">
+  return `<svg class="chart" viewBox="0 0 520 262" role="img" aria-label="Route chart of the ${N} lessons. Waypoint colour shows whether the lesson verified against the real pvtr.">
     ${rose}<path class="route" d="${cr(pts)}"/>${nDone ? `<path class="sailed" d="${cr(pts.slice(0, nDone + 1))}"/>` : ''}${labels}${wps}${ship}</svg>
     <div class="legend"><span><i style="background:var(--accent)"></i>verified against real pvtr</span><span><i style="background:var(--fail)"></i>no longer matches</span><span><i style="border:2px solid var(--brass);background:transparent"></i>you are here</span></div>`;
 }
@@ -353,7 +355,7 @@ function overview() {
   return `<section class="hero"><div class="copy">
       <div class="eyebrow">Prototype for the LFX Mentorship: Tutorial Platform</div>
       <h1>Learn <span class="mono" style="font-weight:500">pvtr</span> by running it</h1>
-      <p class="lead">Ten short lessons. You run each command in your own terminal, and every command here is checked against the real pvtr every day.</p>
+      <p class="lead">${words(L.length)[0].toUpperCase() + words(L.length).slice(1)} short lessons, from a first command to a plugin of your own. You run each command in your own terminal, and every command here is checked against the real pvtr every day.</p>
       <div class="cta"><a class="btn" href="#lesson/${L[0].id}">Start lesson 1 ${ic('arrowR')}</a><a class="btn ghost" href="#evidence">${ic('shield')}See the checks</a></div></div>
     <div class="chartbox">${routeChart()}</div></section>
   <div class="quick">${ic('flag')}<div class="grow"><b>In a hurry?</b> Lessons 1, 9 and 10 take you from "is it installed" to a failing check that you then fix. No token needed. You do need Go once, to build a small plugin.</div><div class="steps">${(DATA.quick || []).map((id, i) => `<a class="btn ghost" href="#lesson/${esc(id)}">${byId[id] + 1}. ${esc({version:'Is pvtr installed?', 'readme-fail':'A failing check', 'readme-pass':'Fix it and pass'}[id] || L[byId[id]].title)}</a>`).join('')}</div></div>
@@ -366,7 +368,7 @@ function overview() {
   <p class="muted">Each of these is also underlined the first time it appears in a lesson. Hover or tap it.</p>
   <dl class="words">${GL.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
   ${nextSteps()}
-  <p class="muted" style="margin-top:20px">${ic('info')} An unofficial prototype, not part of the Privateer project. One topic, ten lessons. Progress is kept in your browser only.</p>`;
+  <p class="muted" style="margin-top:20px">${ic('info')} An unofficial prototype, not part of the Privateer project. One topic, ${words(L.length)} lessons. Progress is kept in your browser only.</p>`;
 }
 
 const SITE = 'https://privateerproj.github.io/site/';
