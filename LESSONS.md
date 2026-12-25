@@ -35,6 +35,8 @@ printed under each lesson.
 | `before` | no | Commands shown on the page but not run by `verify.py` (for example, building from a clone). Lines starting with `#` are comments |
 | `prep` | no | Hidden plumbing that `verify.py` runs first, such as installing a plugin the lesson then uses. The learner does not see it, so anything they need to do themselves goes in `setup` or `before` |
 
+| `windows` | no | The same lesson for PowerShell 7 on Windows: an object holding whatever differs (`setup`, `before`, `command`, `prep`, `expected_contains`, `expected_exit`). `{}` means the commands work unchanged. A lesson without it is skipped on Windows, and the page says so |
+
 New lessons also go into a part in `parts` (that is the menu) in the same order as in `lessons`.
 
 ## What makes a good lesson
@@ -48,6 +50,10 @@ New lessons also go into a part in `parts` (that is the menu) in the same order 
 ## Environment inside `verify.py`
 
 Each lesson runs in a fresh folder with a fresh `HOME`, so `~/.privateer` is never touched. `$READMECHECK_BIN` is a built copy of the demo plugin, `$TOUR_DIR` is this repository, and Go's module cache is shared so a lesson that builds does not download everything again. Lessons that need the network (`pvtr info`, installing the scanner) can fail offline.
+
+## Windows
+
+`verify.py` on Windows runs each command with `pwsh` (PowerShell 7), in a temporary `HOME` and `USERPROFILE`. The usual differences: a heredoc becomes a here-string (`@' ... '@ | Set-Content file`), `$?` becomes `$LASTEXITCODE`, and a plugin binary needs `.exe`. CI runs the lessons that have a `windows` object on `windows-latest`. A failure there is shown on the page but does not fail the run yet.
 
 ## What the checks cannot do
 

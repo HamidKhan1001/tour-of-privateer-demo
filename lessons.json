@@ -176,7 +176,13 @@
       "needs": "pvtr, Go (to build the small plugin once), and a clone of this repository. No token.",
       "happened": "pvtr ran a small plugin that checks one thing: does the folder have a README.md. It did not, so one requirement failed and pvtr exited with 1.",
       "differs": "\"requested plugin that is not installed\" means the install step above did not run. A line about \"Unexpected exit\" is a known wording issue, not a failure.",
-      "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
+      "before": "# once, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check",
+      "windows": {
+        "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
+        "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr run -l info; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "readme-pass",
@@ -197,7 +203,13 @@
       "needs": "The same setup as the last lesson.",
       "happened": "You created the README that the check asked for and ran the same config again. This time the requirement passed, pvtr said so, and the exit code is 0.",
       "differs": "If it still fails, check that README.md is inside the my-project folder, not next to config.yml.",
-      "before": "# only if you skipped the last lesson, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check"
+      "before": "# only if you skipped the last lesson, from a clone of this repository\ngo build -o readme-check ./readme-check\npvtr install --local ./readme-check",
+      "windows": {
+        "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
+        "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "\"# My project\" | Set-Content my-project/README.md; pvtr run -l info; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "results-file",
@@ -220,7 +232,13 @@
       "expected_output": "my-project.log\nmy-project.yaml\n  result: Failed\n    result: Failed\n      result: Failed\n      message: no README.md in ./my-project. Create one, then run again.\n        entry-id: DEMO-DOC-01\n          entry-id: DEMO-DOC-01.01\n        result: Failed\n        message: no README.md in ./my-project. Create one, then run again.",
       "happened": "pvtr run wrote evaluation_results/my-project/. The .log file is the text you saw. The .yaml file is a Gemara evaluation log: the result for the whole suite, for each control, and for each requirement, with the message and the recommendation. The grep kept only the result, requirement id and message lines.",
       "differs": "No .yaml file means the run stopped before it finished, for example on a missing token (lesson 8). If grep prints nothing, check that the run really happened in this folder.",
-      "note": "The indentation shows the nesting: suite, control (DEMO-DOC-01), requirement (DEMO-DOC-01.01). The example config that pvtr generate-plugin writes lists an output option with yaml, json, sarif and gemara."
+      "note": "The indentation shows the nesting: suite, control (DEMO-DOC-01), requirement (DEMO-DOC-01.01). The example config that pvtr generate-plugin writes lists an output option with yaml, json, sarif and gemara.",
+      "windows": {
+        "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
+        "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr run *> $null; ls evaluation_results/my-project; Select-String -Path evaluation_results/my-project/my-project.yaml -Pattern '^ +(- )?(result|entry-id|message):' | ForEach-Object { $_.Line }"
+      }
     },
     {
       "id": "verify-plugin",
@@ -244,7 +262,13 @@
       "expected_output": "PLUGIN             VERSION SIGNED STATUS\nlocal/readme-check local   no     verified\n...\nexit code: 0\nPLUGIN             VERSION SIGNED STATUS\nlocal/readme-check local   no     modified\n\nlocal/readme-check@local binary at ... does not match the digest recorded at install (got sha256:..., want sha256:...); it may have been tampered with. ...\nexit code: 1\n[ERROR] refusing to run my-project: plugin failed verification: ...\nexit code: 4",
       "happened": "The first verify matched the digest recorded at install. After you appended a byte, verify said modified and exited 1, so you can use it as a CI step. pvtr run then refused to start the plugin and exited 4.",
       "differs": "If the echo line fails with 'No such file', your plugin folder is somewhere else. pvtr env prints the path. To put things right, run pvtr install --local ./readme-check again.",
-      "note": "This plugin is local, so it is unsigned. Plugins from grc.store are signed, and setting require-signed-plugins makes pvtr refuse unsigned ones. The check catches a binary that changed, not someone who can also rewrite plugins.json, as the pvtr verify help says."
+      "note": "This plugin is local, so it is unsigned. Plugins from grc.store are signed, and setting require-signed-plugins makes pvtr refuse unsigned ones. The check catches a binary that changed, not someone who can also rewrite plugins.json, as the pvtr verify help says.",
+      "windows": {
+        "prep": "Copy-Item \"$env:READMECHECK_BIN\" ./readme-check.exe; pvtr install --local ./readme-check.exe",
+        "before": "# once, from a clone of this repository\ngo build -o readme-check.exe ./readme-check\npvtr install --local ./readme-check.exe",
+        "setup": "mkdir my-project | Out-Null\n@'\ntargets:\n  my-project:\n    plugin: local/readme-check\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./my-project\n'@ | Set-Content config.yml",
+        "command": "pvtr verify; echo \"exit code: $LASTEXITCODE\"\nAdd-Content ~/.privateer/bin/local/readme-check.exe \"x\"\npvtr verify; echo \"exit code: $LASTEXITCODE\"\npvtr run; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "generate-plugin",
@@ -265,7 +289,12 @@
       "expected_output": "exit code: 0\nMakefile\nREADME.md\nTESTING.md\ndata\nevaluation_plans\nexample-config.yml\ngo.mod\ngo.sum\nmain.go",
       "happened": "pvtr downloaded the plugin templates, filled them in from your catalog, and ran go mod tidy. The 2>/dev/null hides the git clone progress that pvtr prints on stderr; leave it off to see it. evaluation_plans/ holds one step per requirement, and every step is a placeholder.",
       "differs": "If it fails, run it again without 2>/dev/null to see why. pvtr exits 3 on a fetch or parse error, and 4 if --source-path, --service-name or --organization is missing.",
-      "note": "The site's build-a-plugin guide walks through the same scaffold and then shows how to write real steps. The next lesson builds this one and runs it."
+      "note": "The site's build-a-plugin guide walks through the same scaffold and then shows how to write real steps. The next lesson builds this one and runs it.",
+      "windows": {
+        "prep": "Copy-Item \"$env:TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
+        "before": "# from a clone of this repository\nCopy-Item readme-check/readme-demo.catalog.yaml catalog.yaml",
+        "command": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>$null; echo \"exit code: $LASTEXITCODE\"; ls my-plugin"
+      }
     },
     {
       "id": "run-your-plugin",
@@ -288,7 +317,13 @@
       "differs": "\"requested plugin that is not installed\" means the plugin line in config.yml does not match pvtr list. After pvtr install --local it is local/ followed by the binary's name.",
       "note": "Exit 0 here means the run finished, not that anything passed: nothing was checked. Lesson 9's plugin replaces the placeholder with a real step, ReadmeExists in readme-check/evaluation_plans/reusable_steps. That one function is the whole difference between this lesson and that one.",
       "prep": "cp \"$TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
-      "before": "# from a clone of this repository, if you skipped the last lesson\ncp readme-check/readme-demo.catalog.yaml catalog.yaml"
+      "before": "# from a clone of this repository, if you skipped the last lesson\ncp readme-check/readme-demo.catalog.yaml catalog.yaml",
+      "windows": {
+        "prep": "Copy-Item \"$env:TOUR_DIR/readme-check/readme-demo.catalog.yaml\" catalog.yaml",
+        "before": "# from a clone of this repository, if you skipped the last lesson\nCopy-Item readme-check/readme-demo.catalog.yaml catalog.yaml",
+        "setup": "pvtr generate-plugin --source-path catalog.yaml --service-name ReadmeDemo --organization demo --output-dir my-plugin 2>$null\nmkdir p | Out-Null\n@'\ntargets:\n  p:\n    plugin: local/readmedemo\n    policy:\n      catalogs: [readme-demo]\n      applicability: [basic]\n    vars:\n      path: ./p\n'@ | Set-Content config.yml",
+        "command": "Push-Location my-plugin; go build -o ../readmedemo.exe .; Pop-Location; pvtr install --local ./readmedemo.exe; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"\nSelect-String -Path evaluation_results/p/p.yaml -Pattern '(result|message): .+' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique"
+      }
     }
   ],
   "parts": [
