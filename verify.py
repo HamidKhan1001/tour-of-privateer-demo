@@ -10,7 +10,7 @@ usage: verify.py <path-to-pvtr-binary> [--json results.json] [--commit <sha>]
 With --json, the real output of every lesson is saved too, so the tour page
 can show what pvtr actually printed, not what the lesson author typed.
 """
-import datetime, json, os, re, subprocess, sys, tempfile
+import datetime, json, os, re, shutil, subprocess, sys, tempfile
 from plugin import needs_plugin, readme_check_bin, go_env
 
 args = sys.argv[1:]
@@ -21,6 +21,14 @@ out_json, commit = opt("--json"), opt("--commit")
 if len(args) != 1:
     sys.exit(__doc__)
 binary = os.path.abspath(args[0])
+WIN = sys.platform == "win32"
+# On Windows the lessons run in PowerShell 7 (pwsh). A lesson opts in with a "windows" object holding
+# whatever differs (setup, command, prep, expected_contains, expected_exit); one without it is skipped, not failed.
+def shell(cmd, cwd, env, timeout):
+    if WIN:
+        return subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", cmd], cwd=cwd, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+    return subprocess.run(cmd, shell=True, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
 results = []
 here = os.path.dirname(os.path.abspath(__file__))
 lessons = json.load(open(os.path.join(here, "lessons.json")))["lessons"]
@@ -33,13 +41,26 @@ if needs_plugin(lessons):
         plugin_err = str(e)
 
 failed = 0
+skipped = 0
 for n, l in enumerate(lessons, 1):
-    with tempfile.TemporaryDirectory() as d:
+    if WIN:
+        if "windows" not in l:
+            skipped += 1
+            results.append({"id": l["id"], "pass": None, "skipped": True, "exit": None, "problems": [], "output": ""})
+            print(f"[SKIP] {n}. {l['title']}  (no Windows version yet)")
+            continue
+        l = {**l, **l["windows"]}
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         home, work, bindir = (os.path.join(d, x) for x in ("home", "work", "bin"))
         for p in (home, work, bindir):
             os.mkdir(p)
-        os.symlink(binary, os.path.join(bindir, "pvtr"))
+        if WIN:
+            shutil.copy(binary, os.path.join(bindir, "pvtr.exe"))
+        else:
+            os.symlink(binary, os.path.join(bindir, "pvtr"))
         env = dict(os.environ, HOME=home, PATH=bindir + os.pathsep + os.environ["PATH"])
+        if WIN:
+            env["USERPROFILE"] = home  # Go finds the home folder here on Windows
         for k in [k for k in env if k.startswith("PVTR_")]:
             del env[k]
         go_env(env, here)
@@ -50,16 +71,16 @@ for n, l in enumerate(lessons, 1):
             if "READMECHECK_BIN" in l["prep"] and plugin_err:
                 problems.append(plugin_err[:120])
             else:
-                s = subprocess.run(l["prep"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=300)
+                s = shell(l["prep"], work, env, 300)
                 if s.returncode:
-                    problems.append("prep failed: " + (s.stdout + s.stderr).strip()[:80])
+                    problems.append("prep failed: " + s.stdout.strip()[:80])
         if l.get("setup") and not problems:
-            s = subprocess.run(l["setup"], shell=True, cwd=work, env=env, capture_output=True, text=True, timeout=120)
+            s = shell(l["setup"], work, env, 120)
             if s.returncode:
-                problems.append("setup failed: " + (s.stdout + s.stderr).strip()[:80])
+                problems.append("setup failed: " + s.stdout.strip()[:80])
         # stderr is merged into stdout so the captured output reads in the order a terminal shows it
         try:
-            p = subprocess.run(l["command"], shell=True, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=400)
+            p = shell(l["command"], work, env, 400)
         except subprocess.TimeoutExpired as e:
             # a slow hub must show up as a failed lesson, not crash the whole run
             partial = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
@@ -77,10 +98,11 @@ for n, l in enumerate(lessons, 1):
         results.append({"id": l["id"], "pass": not problems, "exit": p.returncode,
                         "problems": problems, "output": clean[:6000]})
         print(f"[{'PASS' if not problems else 'FAIL'}] {n}. {l['title']}" + ("" if not problems else "  <- " + "; ".join(problems)))
-print(f"\n{len(lessons) - failed} of {len(lessons)} lessons pass")
+ran = len(lessons) - skipped
+print(f"\n{ran - failed} of {ran} lessons pass" + (f" ({skipped} skipped: no Windows version yet)" if skipped else ""))
 if out_json:
     v = subprocess.run([binary, "version"], capture_output=True, text=True).stdout.strip()
     json.dump({"checked_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-               "pvtr_version": v, "pvtr_commit": commit or "", "passed": len(lessons) - failed,
-               "total": len(lessons), "lessons": results}, open(out_json, "w"), indent=1)
+               "pvtr_version": v, "pvtr_commit": commit or "", "platform": "windows" if WIN else "unix",
+               "passed": ran - failed, "total": ran, "skipped": skipped, "lessons": results}, open(out_json, "w"), indent=1)
 sys.exit(1 if failed else 0)

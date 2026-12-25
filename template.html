@@ -198,6 +198,11 @@ td { padding:10px; border-bottom:1px solid var(--border); vertical-align:top; } 
 .replay .rp-btns button.go { background:var(--lv-info); color:#07211d; border-color:var(--lv-info); font-weight:600; } .replay .rp-btns button.go:hover { color:#07211d; filter:brightness(1.08); }
 .replay .rp-note { border-top:1px solid #1e2f45; padding:9px 16px; font:12.5px/1.5 var(--font-sans); color:var(--term-dim); background:rgba(255,255,255,.02); }
 .replay .rp-note b { color:var(--term-fg); font-weight:600; }
+.os { display:inline-flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; margin:2px 0 0; font:500 13px var(--font-sans); }
+.os button { background:var(--surface); color:var(--muted); border:0; padding:6px 13px; cursor:pointer; }
+.os button + button { border-left:1px solid var(--border); }
+.os button[aria-pressed=true] { background:var(--accent); color:#fff; } html.dark .os button[aria-pressed=true] { color:#07211d; }
+.os-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0 0; } .os-row .muted { font-size:13px; }
 .box { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:12px 16px; margin:18px 0 0; font-size:14.5px; display:flex; gap:12px; }
 .box .ic { width:18px; height:18px; margin-top:3px; flex:none; color:var(--accent); }
 .box b { display:block; font-family:var(--font-display); font-weight:500; margin-bottom:2px; }
@@ -252,9 +257,14 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const done = new Set(store.get('tour-done', []));
-const L = DATA.lessons, R = DATA.results, T = DATA.tutorial, D = DATA.docs;
+const L = DATA.lessons, R = DATA.results, T = DATA.tutorial, D = DATA.docs, WR = DATA.windows;
 const byId = Object.fromEntries(L.map((l, n) => [l.id, n]));
 const resOf = id => R && R.lessons.find(x => x.id === id);
+const winOf = id => WR && WR.lessons.find(x => x.id === id && !x.skipped);
+let OS = store.get('tour-os', /Win/i.test(navigator.platform || '') ? 'win' : 'unix');
+// the lesson as the learner's shell sees it: a Windows lesson overrides what differs
+const variant = l => (OS === 'win' && l.windows) ? { ...l, ...l.windows } : l;
+const resFor = l => OS === 'win' ? winOf(l.id) : resOf(l.id);
 const REPO = 'https://github.com/HamidKhan1001/tour-of-privateer-demo';
 const short = c => c ? c.slice(0, 7) : '';
 const GL = DATA.glossary || [];
@@ -344,7 +354,7 @@ function panels() {
   const okL = R && R.passed === R.total;
   const lessons = R ? `<div class="panel"><div class="top">${ic('terminal')}Lessons<span class="chip ${okL ? 'pass' : 'fail'}">${ic(okL ? 'check' : 'x')}${okL ? 'all match' : 'a lesson fails'}</span></div>
       <div class="big">${R.passed}<small>of ${R.total} verified</small></div>${seg(R.lessons.map(r => r.pass ? '' : 'bad'))}
-      <p>Run against the real pvtr${R.pvtr_commit ? ' (main @ ' + esc(short(R.pvtr_commit)) + ')' : ''}, ${esc(R.checked_at)}.</p><a class="more" href="#evidence">Each result ${ic('arrowR')}</a></div>` : '';
+      <p>Run against the real pvtr${R.pvtr_commit ? ' (main @ ' + esc(short(R.pvtr_commit)) + ')' : ''}, ${esc(R.checked_at)}.${WR ? ` On Windows: ${WR.passed} of ${WR.total} lessons that have a PowerShell version match.` : ''}</p><a class="more" href="#evidence">Each result ${ic('arrowR')}</a></div>` : '';
   const tut = T ? `<div class="panel"><div class="top">${ic('book')}Site tutorial<span class="chip ${T.drift ? 'skip' : 'pass'}">${ic(T.drift ? 'alert' : 'check')}${T.drift ? T.drift + ' differs' : 'matches'}</span></div>
       <div class="big">${T.passed}<small>of ${T.checks.length} steps match</small></div>${seg(T.checks.map(c => c.status === 'pass' ? '' : c.status === 'skipped' || c.status === 'soft' ? 'off' : 'warn'))}
       <p>The site's first-run tutorial, followed step by step${T.token_used ? ' with a real scan' : ''}, ${esc(T.checked_at)}.</p><a class="more" href="#evidence">What differs ${ic('arrowR')}</a></div>` : '';
@@ -397,9 +407,14 @@ function knownFix(f) {
   return k ? `<div class="row"><b>already reported</b><span><a href="${esc(k.link)}">${esc(k.ref)}</a>: ${esc(k.what)}</span></div>` : '';
 }
 
+function winCell(id) {
+  const w = WR && WR.lessons.find(x => x.id === id);
+  if (!w || w.skipped) return '<span class="chip none">no version yet</span>';
+  return `<span class="chip ${w.pass ? 'pass' : 'fail'}">${ic(w.pass ? 'check' : 'x')}${w.pass ? 'matches' : 'fails'}</span>`;
+}
 function evidence() {
   const lessonRows = R ? R.lessons.map(r => { const l = L[byId[r.id]] || {title: r.id};
-    return `<tr><td>${byId[r.id] + 1}. <a href="#lesson/${esc(r.id)}">${esc(l.title)}</a></td><td><span class="chip ${r.pass ? 'pass' : 'fail'}">${ic(r.pass ? 'check' : 'x')}${r.pass ? 'matches' : 'fails'}</span></td></tr>`; }).join('') : '';
+    return `<tr><td>${byId[r.id] + 1}. <a href="#lesson/${esc(r.id)}">${esc(l.title)}</a></td><td><span class="chip ${r.pass ? 'pass' : 'fail'}">${ic(r.pass ? 'check' : 'x')}${r.pass ? 'matches' : 'fails'}</span></td>${WR ? `<td>${winCell(r.id)}</td>` : ''}</tr>`; }).join('') : '';
   const tutRows = T ? T.checks.map(c => {
     const cls = c.status === 'pass' ? 'pass' : (c.status === 'skipped' || c.status === 'soft') ? 'none' : (c.status === 'drift' ? 'skip' : 'fail');
     const label = {pass:'match', drift:'differs', skipped:'skipped', soft:'note', error:'failed'}[c.status] || c.status;
@@ -414,7 +429,7 @@ function evidence() {
   <p class="lead">Three checks run on every push and once a day. This is what each found the last time it ran.</p>
   <h2>${ic('terminal')}1. Every lesson, against pvtr main</h2>
   ${R ? `<p class="muted">${esc(pvtrName())}${R.pvtr_commit ? ' at <span class="mono">' + esc(short(R.pvtr_commit)) + '</span>' : ''}, ${esc(R.checked_at)}. Each lesson runs in a fresh home folder, so your own <span class="mono">~/.privateer</span> is never touched.</p>
-  <div class="table-wrap"><table><thead><tr><th>Lesson</th><th>Result</th></tr></thead><tbody>${lessonRows}</tbody></table></div>` : '<p class="muted">No captured run is bundled with this copy.</p>'}
+  <div class="table-wrap"><table><thead><tr><th>Lesson</th><th>macOS / Linux</th>${WR ? '<th>Windows</th>' : ''}</tr></thead><tbody>${lessonRows}</tbody></table></div>` : '<p class="muted">No captured run is bundled with this copy.</p>'}
   <h2>${ic('book')}2. The site's first-run tutorial, step by step</h2>
   ${T ? `<p class="muted">${esc(T.tutorial)} from the Privateer site, followed as written with the latest release${T.token_used ? ', including a real scan of <span class="mono">' + esc(T.target) + '</span> using the temporary token GitHub Actions provides' : ''}. ${esc(T.checked_at)}. "Differs" means the page says one thing and pvtr prints another.</p>
   <div class="table-wrap"><table><tbody>${tutRows}</tbody></table></div>` : '<p class="muted">The tutorial check has not run for this copy.</p>'}
@@ -454,10 +469,11 @@ function withPrompts(txt) {
 const termBlock = (title, body, id) => `<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">${title}</span>${id ? `<button class="copy-btn" type="button" data-copy="${id}">${ic('copy')}<span>Copy</span></button>` : ''}</div><pre>${body}</pre></div>`;
 
 function printed(l) {
-  const r = resOf(l.id);
-  if (!r) return `<div class="label">${ic('shield')}What pvtr actually printed</div><div class="callout">${ic('info')}<span>No captured run is bundled with this copy of the page.</span></div>`;
-  const showExit = !/exit code:/.test(l.command);  // a lesson that prints its own exit code would be contradicted by the shell's 0
-  const meta = `${esc(pvtrName())}${R.pvtr_commit ? ' @ ' + esc(short(R.pvtr_commit)) : ''} &middot; ${esc(R.checked_at)}`;
+  const r = resFor(l);
+  if (!r) return `<div class="label">${ic('shield')}What pvtr actually printed</div><div class="callout">${ic('info')}<span>${OS === 'win' ? 'No Windows run is bundled for this lesson.' : 'No captured run is bundled with this copy of the page.'}</span></div>`;
+  const showExit = !/exit code:/.test(l.command);  // (l is already the variant for this OS)  // a lesson that prints its own exit code would be contradicted by the shell's 0
+  const RR = OS === 'win' ? WR : R;
+  const meta = `${OS === 'win' ? 'Windows, ' : ''}${esc(pvtrName())}${RR.pvtr_commit ? ' @ ' + esc(short(RR.pvtr_commit)) : ''} &middot; ${esc(RR.checked_at)}`;
   return `<div class="label">${ic('shield')}What pvtr actually printed</div>
   <div class="term printed ${r.pass ? '' : 'bad'}"><div class="verdict"><span class="chip ${r.pass ? 'pass' : 'fail'}">${ic(r.pass ? 'check' : 'x')}${r.pass ? 'matches the lesson' : 'does not match the lesson'}</span>${showExit ? `<span class="chip none">exit code ${r.exit}</span>` : ''}<span class="meta">${meta}</span></div>
   ${r.pass ? '' : `<div class="callout" style="margin:0;border-radius:0;border-left-width:0">${ic('alert')}<span>${esc(r.problems.join('; '))}</span></div>`}<pre class="scroll">${colorize(r.output || '(no output)')}</pre></div>`;
@@ -466,9 +482,10 @@ function printed(l) {
 // A replay is not an execution. It types the lesson's command and prints the output that verify.py
 // captured from a real pvtr run, so what appears here is whatever CI last saw.
 function replay(l) {
-  const r = resOf(l.id);
+  const r = resFor(l);
   if (!r || !r.output) return '';
-  const when = `${esc(pvtrName())}${R.pvtr_commit ? ' @ ' + esc(short(R.pvtr_commit)) : ''}, ${esc(R.checked_at)}`;
+  const RR = OS === 'win' ? WR : R;
+  const when = `${OS === 'win' ? 'Windows, ' : ''}${esc(pvtrName())}${RR.pvtr_commit ? ' @ ' + esc(short(RR.pvtr_commit)) : ''}, ${esc(RR.checked_at)}`;
   return `<div class="label">${ic('play')}Try it here first</div>
   <div class="term replay" id="rp"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">replay</span></div>
     <pre class="rp-out" id="rp-out" aria-live="polite"><span class="cm">Type the command, or press "Fill it in". Nothing runs in your browser.</span></pre>
@@ -476,9 +493,13 @@ function replay(l) {
     <div class="rp-btns"><button type="button" class="go" id="rp-run">Run</button><button type="button" id="rp-fill">Fill it in</button><button type="button" id="rp-reset">Reset</button></div>
     <div class="rp-note"><b>This is a replay.</b> The output is what a real run printed (${when}). ${l.setup ? 'It assumes the setup above is done. ' : ''}To run it for real, use your own terminal.</div></div>`;
 }
+function osSwitch(base) {
+  const note = OS === 'win' ? (base.windows ? (winOf(base.id) ? `Checked on Windows by CI${WR ? ' (' + esc(WR.checked_at) + ')' : ''}.` : 'This version has not run on Windows yet.') : 'Not checked on Windows yet. These are macOS and Linux shell commands. In PowerShell 7 some work as they are, and others (heredocs, <span class="mono">$?</span>) need changes. WSL runs them as written.') : '';
+  return `<div class="os-row"><div class="os" role="group" aria-label="Your system"><button type="button" data-os="unix" aria-pressed="${OS === 'unix'}">macOS / Linux</button><button type="button" data-os="win" aria-pressed="${OS === 'win'}">Windows (PowerShell 7)</button></div>${note ? `<span class="muted">${note}</span>` : ''}</div>`;
+}
 function bindReplay(l) {
   const $o = $('#rp-out'), $i = $('#rp-in'); if (!$o) return;
-  const r = resOf(l.id), norm = s => s.replace(/\s+/g, ' ').trim(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const r = resFor(l), norm = s => s.replace(/\s+/g, ' ').trim(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer = null;
   const reset = () => { clearTimeout(timer); $o.innerHTML = '<span class="cm">Type the command, or press "Fill it in". Nothing runs in your browser.</span>'; $i.value = ''; $i.disabled = false; };
   const run = () => {
@@ -500,10 +521,11 @@ function bindReplay(l) {
 }
 
 function lesson(n) {
-  const seen = new Set(), l = L[n], pi = partOf(l.id), prev = L[n - 1], next = L[n + 1];
+  const seen = new Set(), base = L[n], l = variant(base), pi = partOf(l.id), prev = L[n - 1], next = L[n + 1];
   const strip = L.map((x, i) => `${i ? '<span class="sep"></span>' : ''}<a href="#lesson/${esc(x.id)}" class="${state(x.id)} ${i === n ? 'cur' : ''}" ${i === n ? 'aria-current="step"' : ''} title="${esc(x.title)}">${i + 1}</a>`).join('');
   return `<div class="strip" aria-label="Lessons">${strip}<span class="part">${esc(DATA.parts[pi].title)}</span></div>
   <h1>${esc(l.title)}</h1>
+  ${osSwitch(base)}
   <p class="lead">${gl(l.idea, seen)}</p>
   <p>${gl(l.text, seen)}</p>
   ${l.needs ? `<div class="box">${ic('list')}<span><b>Before you start</b>${gl(l.needs, seen)}</span></div>` : ''}
@@ -533,12 +555,13 @@ function render() {
   $('#foot').innerHTML = `Unofficial prototype made for an LFX Mentorship application; it is not part of the Privateer project. The look follows the <a href="https://privateerproj.github.io/site/">Privateer docs</a>. Source: <a href="${REPO}">tour-of-privateer-demo</a>.`;
   document.title = (cur.page === 'lesson' ? L[cur.n].title : cur.page === 'evidence' ? 'Is it really checked?' : 'Tour of Privateer') + ' | Tour of Privateer (unofficial)';
   document.querySelectorAll('.copy-btn').forEach(b => b.onclick = () => {
-    const l = L[cur.n], t = b.dataset.copy === 's' ? l.setup : b.dataset.copy === 'b' ? l.before.split('\n').filter(x => !x.startsWith('#')).join('\n') : l.command;
+    const l = variant(L[cur.n]), t = b.dataset.copy === 's' ? l.setup : b.dataset.copy === 'b' ? l.before.split('\n').filter(x => !x.startsWith('#')).join('\n') : l.command;
     if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
     const s = b.querySelector('span'); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy', 1300);
   });
   if (cur.page === 'lesson') {
-    bindReplay(L[cur.n]);
+    bindReplay(variant(L[cur.n]));
+    document.querySelectorAll('.os button').forEach(b => b.onclick = () => { OS = b.dataset.os; store.set('tour-os', OS); render(); });
     $('#prev').onclick = () => { location.hash = cur.n ? '#lesson/' + L[cur.n - 1].id : '#overview'; };
     $('#next').onclick = () => { done.add(L[cur.n].id); store.set('tour-done', [...done]); location.hash = L[cur.n + 1] ? '#lesson/' + L[cur.n + 1].id : '#evidence'; };
   }

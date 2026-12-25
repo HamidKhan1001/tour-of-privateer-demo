@@ -45,8 +45,18 @@ for n, l in enumerate(lessons, 1):
     for k in OPTIONAL_STR:
         if k in l and not isinstance(l[k], str):
             err(tag, f"'{k}' must be a string")
+    if "windows" in l:
+        w = l["windows"]
+        if not isinstance(w, dict):
+            err(tag, "'windows' must be an object (it may be empty: {} means the same commands work in PowerShell)")
+        else:
+            for k, v in w.items():
+                if k not in ("setup", "command", "prep", "expected_contains", "expected_exit"):
+                    err(tag, f"windows has an unknown field '{k}'")
+                elif k in ("setup", "command", "prep") and not isinstance(v, str):
+                    err(tag, f"windows.{k} must be a string")
     for k in l:
-        if k not in REQUIRED and k not in OPTIONAL_STR:
+        if k not in REQUIRED and k not in OPTIONAL_STR and k != "windows":
             err(tag, f"unknown field '{k}' (a typo? known optional fields: {', '.join(OPTIONAL_STR)})")
     i = l.get("id")
     if isinstance(i, str):

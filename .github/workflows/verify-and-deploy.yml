@@ -15,7 +15,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows:
+    # Experimental: runs the lessons that have a PowerShell version on Windows. A failure here is shown on
+    # the page but does not fail the run yet.
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: privateerproj/pvtr
+          path: pvtr-src
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: pvtr-src/go.mod
+          cache: false
+      - name: Build pvtr from main
+        working-directory: pvtr-src
+        run: go build -o ../pvtr-bin.exe .
+      - name: Run the lessons that have a Windows version
+        id: verify
+        continue-on-error: true
+        run: python verify.py .\pvtr-bin.exe --json results-windows.json --commit "$(git -C pvtr-src rev-parse HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: results-windows
+          path: results-windows.json
+          if-no-files-found: ignore
+
   check:
+    needs: windows
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
       verify: ${{ steps.verify.outcome }}
@@ -39,6 +73,10 @@ jobs:
         with:
           go-version-file: pvtr-src/go.mod
           cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: results-windows
       - name: Check the lesson file for author mistakes
         run: python3 lessons_check.py
       - name: Export Look around in the site's format, and check the committed copy is current
@@ -80,7 +118,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Build the page with the captured results
         run: python3 build.py
-      - run: mkdir _site && cp -r fonts site-format og.png index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true)
+      - run: mkdir _site && cp -r fonts site-format og.png index.html results.json docs-check.json _site/ && (cp tutorial-check.json _site/ || true) && (cp results-windows.json _site/ || true)
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site

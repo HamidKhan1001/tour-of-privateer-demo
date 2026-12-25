@@ -15,7 +15,7 @@ def readme_check_bin(here):
     if "path" in _built:
         return _built["path"]
     src = os.path.join(here, "readme-check")
-    out = os.path.join(tempfile.mkdtemp(prefix="tour-plugin-"), "readme-check")
+    out = os.path.join(tempfile.mkdtemp(prefix="tour-plugin-"), "readme-check.exe" if os.name == "nt" else "readme-check")
     try:
         p = subprocess.run(["go", "build", "-o", out, "."], cwd=src, capture_output=True, text=True, timeout=900)
     except FileNotFoundError:

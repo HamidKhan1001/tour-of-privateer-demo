@@ -13,7 +13,8 @@
       "expected_output": "<a version number>",
       "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
       "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
-      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow https://privateerproj.github.io/site/how-to/install/"
+      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow https://privateerproj.github.io/site/how-to/install/",
+      "windows": {}
     },
     {
       "id": "info",
@@ -31,7 +32,8 @@
       "note": "Needs network access to grc.store. The versions you see will be newer.",
       "needs": "pvtr, and network access to grc.store.",
       "happened": "pvtr asked the hub (grc.store) about the plugin and printed what it found. It installed nothing and wrote no files.",
-      "differs": "A newer version number is normal. A bare name such as github-repo exits 4: pvtr wants owner/name."
+      "differs": "A newer version number is normal. A bare name such as github-repo exits 4: pvtr wants owner/name.",
+      "windows": {}
     },
     {
       "id": "doctor",
@@ -48,7 +50,8 @@
       "expected_output": "[warn] config          no config file found\n                       fix: pvtr run needs one: pass --config, or create ./config.yml or ~/.privateer/config.yml\n...\n2 ok, 3 warnings, 0 failed, 2 skipped.",
       "note": "A warning won't stop pvtr from working. A failed check makes pvtr doctor exit 1, so you can use it as a CI step.",
       "happened": "pvtr checked your setup and listed what is missing. A warning means \"pvtr works, but this will matter later\". Each one printed its own fix.",
-      "differs": "Counts will differ on your machine, for example if you already have a config file. What matters is that every warning comes with a \"fix:\" line."
+      "differs": "Counts will differ on your machine, for example if you already have a config file. What matters is that every warning comes with a \"fix:\" line.",
+      "windows": {}
     },
     {
       "id": "init",
@@ -66,7 +69,8 @@
       "note": "pvtr init never overwrites an existing file unless you pass --force.",
       "needs": "pvtr, and an empty folder to work in. The folder keeps the file it writes.",
       "happened": "pvtr wrote config.yml in the current folder, then cat printed it. The file names one target: a plugin, a catalog to check against, and which requirements apply.",
-      "differs": "If config.yml is already there, pvtr stops with \"config.yml already exists; pass --force to overwrite it\" and exits 1."
+      "differs": "If config.yml is already there, pvtr stops with \"config.yml already exists; pass --force to overwrite it\" and exits 1.",
+      "windows": {}
     },
     {
       "id": "validate",
@@ -85,7 +89,10 @@
       "note": "Exit code 1 here means the config has an error. The next lesson shows a different one.",
       "needs": "pvtr. Run it in a folder where you ran the init lesson, or use the setup box.",
       "happened": "pvtr read your config and checked it without running anything. It found the plugin missing and printed the exact install command. The echo line printed the exit code so you can see it.",
-      "differs": "If you already installed the plugin, you will see no error and exit code 0. That is fine; it means the config is valid."
+      "differs": "If you already installed the plugin, you will see no error and exit code 0. That is fine; it means the config is valid.",
+      "windows": {
+        "command": "pvtr config validate; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "run-no-config",
@@ -103,7 +110,10 @@
       "note": "4 means bad usage: pvtr could not start the run. 0 means every check passed, and 5 means a run found nothing to test. The full list is in the README's Exit Codes section.",
       "needs": "pvtr, and a folder with no config.yml in it.",
       "happened": "pvtr looked for a config in the places it checks, found none, and stopped before doing any work. Exit code 4 means you used it wrongly, not that something was found wrong.",
-      "differs": "If you see a different exit code, you probably have a config.yml here, or one in ~/.privateer. Try an empty folder."
+      "differs": "If you see a different exit code, you probably have a config.yml here, or one in ~/.privateer. Try an empty folder.",
+      "windows": {
+        "command": "pvtr run; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "install-scanner",
@@ -121,7 +131,8 @@
       "note": "Lines starting with 'Note:' about catalogs can follow the install line. The plugin carries its own copy of the catalogs, so you can ignore them. Needs network access to grc.store.",
       "needs": "pvtr, and network access to grc.store.",
       "happened": "pvtr looked the plugin up on the hub, downloaded it, checked who signed it, and put it in your local plugin folder. pvtr list then showed what is installed.",
-      "differs": "A newer version number is normal. \"Note:\" lines after the install are only information. A network error means grc.store could not be reached."
+      "differs": "A newer version number is normal. \"Note:\" lines after the install are only information. A network error means grc.store could not be reached.",
+      "windows": {}
     },
     {
       "id": "run-no-token",
@@ -140,7 +151,11 @@
       "note": "To run it for real, pass your own token on the same command: PVTR_VARS_TOKEN=<your token> pvtr run. The first-run tutorial on the site shows how. A token GitHub rejects gives 401 Bad credentials, also exit 3. In both cases the results folder holds only the .log file, with no .yaml result.",
       "needs": "The scanner installed (the last lesson). No token. The tour never asks for yours.",
       "happened": "pvtr started the scanner for your target. The scanner needs a GitHub token to read repository settings, found none, and stopped. pvtr reported it and exited with 3.",
-      "differs": "If you see \"401 Bad credentials\", you do have a token set in your environment and GitHub rejected it. That is also exit 3."
+      "differs": "If you see \"401 Bad credentials\", you do have a token set in your environment and GitHub rejected it. That is also exit 3.",
+      "windows": {
+        "setup": "@'\ntargets:\n  my-repo:\n    plugin: openssf/github-repo\n    vars:\n      owner: octocat\n      repo: Hello-World\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\n'@ | Set-Content config.yml",
+        "command": "pvtr run; echo \"exit code: $LASTEXITCODE\""
+      }
     },
     {
       "id": "readme-fail",
