@@ -522,7 +522,7 @@ function bindReplay(l) {
 
 function installBox() {
   const v = DATA.install[OS === 'win' ? 'windows' : 'unix'];
-  return `<div class="label">${ic('terminal')}Install pvtr first (skip if "pvtr version" already works)</div><p>${esc(v.text)}</p>${termBlock('terminal', withPrompts(v.commands), 'i')}<p class="muted">These are the steps from the official <a href="${esc(DATA.install.source)}">install guide</a>. If something here differs from it, trust the guide and tell me.</p>`;
+  return `<div class="label">${ic('terminal')}Install pvtr first (skip if "pvtr version" already works)</div><p>${esc(v.text)}</p>${termBlock('terminal', withPrompts(v.commands), 'i')}${(v.fixes || []).length ? `<div class="label">${ic('alert')}Installed, but still "command not found"?</div>` + v.fixes.map((f, k) => `<p>${esc(f.text)}</p>` + (f.commands ? termBlock('terminal', withPrompts(f.commands), 'f' + k) : '')).join('') : ''}<p class="muted">These are the steps from the official <a href="${esc(DATA.install.source)}">install guide</a>, plus the checks above for the most common failure. If something here differs from the guide, trust the guide and tell me.</p>`;
 }
 function lesson(n) {
   const seen = new Set(), base = L[n], l = variant(base), pi = partOf(l.id), prev = L[n - 1], next = L[n + 1];

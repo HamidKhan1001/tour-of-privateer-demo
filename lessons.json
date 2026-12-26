@@ -13,9 +13,9 @@
       "expected_output": "<a version number>",
       "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
       "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
-      "differs": "\"command not found\" means pvtr is not installed, or your terminal was opened before you installed it. Use the install steps above, then open a new terminal and run it again. The full guide is https://privateerproj.github.io/site/how-to/install/",
+      "differs": "\"command not found\" means your terminal cannot find pvtr. Either it is not installed, or it is installed and your PATH is missing it. The section \"Installed, but still command not found?\" above covers both, starting with a check that tells you which. The full guide is https://privateerproj.github.io/site/how-to/install/",
       "windows": {
-        "differs": "\"pvtr is not recognized\" means pvtr.exe is not installed, or this PowerShell window was opened before you added it to PATH. Use the install steps above, close PowerShell, open a new window and run it again. The full guide is https://privateerproj.github.io/site/how-to/install/"
+        "differs": "\"pvtr is not recognized\" means PowerShell cannot find pvtr.exe. Either it is not installed, or this window was opened before PATH was set. The section above covers both. The full guide is https://privateerproj.github.io/site/how-to/install/"
       },
       "needs": "A terminal, and pvtr installed. Not installed yet? Use the install steps under this box, then come back to Run this."
     },
@@ -485,12 +485,34 @@
   "install": {
     "source": "https://privateerproj.github.io/site/how-to/install/",
     "unix": {
-      "text": "Every lesson needs the pvtr program on your computer, and it is not there until you install it. Run the official install script below. It downloads the latest release, checks its checksum and adds pvtr to your PATH. Run it as yourself, without sudo. When it finishes, close the terminal and open a new one, then carry on with Run this. On a Mac you can use Homebrew instead of the script: brew install privateerproj/tap/pvtr",
-      "commands": "/bin/bash -c \"$(curl -sSL https://raw.githubusercontent.com/privateerproj/pvtr/main/install.sh)\""
+      "text": "Every lesson needs the pvtr program on your computer, and it is not there until you install it. Run the official install script below. It downloads the latest release, checks its checksum and puts pvtr in ~/.privateer/bin. Run it as yourself, without sudo. Near the end it asks: Add ... to PATH in ... [y/N]. Type y and press Enter. Pressing Enter alone means no, and then your terminal will not find pvtr. When it finishes, close the terminal and open a new one, then carry on with Run this. On a Mac you can use Homebrew instead of the script: brew install privateerproj/tap/pvtr",
+      "commands": "/bin/bash -c \"$(curl -sSL https://raw.githubusercontent.com/privateerproj/pvtr/main/install.sh)\"",
+      "fixes": [
+        {
+          "text": "If the install finished with no error, pvtr is most likely installed and your terminal just cannot find it. First check the file is there:",
+          "commands": "~/.privateer/bin/pvtr version"
+        },
+        {
+          "text": "If that prints a version, only your PATH is missing. This adds it for zsh, the default on a Mac. On bash, use ~/.bash_profile (macOS) or ~/.bashrc (Linux) instead of ~/.zshrc. Then close the terminal and open a new one.",
+          "commands": "echo 'export PATH=\"$HOME/.privateer/bin:$PATH\"' >> ~/.zshrc"
+        },
+        {
+          "text": "If the first command says \"No such file or directory\", the install did not finish. Run the install script again and read everything it prints, from the top, for an error."
+        }
+      ]
     },
     "windows": {
       "text": "Every lesson needs pvtr.exe on your computer, and it is not there until you install it. The install script does not run in PowerShell, so use the release ZIP. Download pvtr_Windows_x86_64.zip from github.com/privateerproj/pvtr/releases into your Downloads folder, then run the commands below in PowerShell. Close PowerShell and open a new window when they finish, so the new PATH applies.",
-      "commands": "Expand-Archive \"$HOME\\Downloads\\pvtr_Windows_x86_64.zip\" -DestinationPath \"$HOME\\Downloads\\pvtr\" -Force\nmkdir $HOME\\bin -Force\nMove-Item \"$HOME\\Downloads\\pvtr\\pvtr.exe\" $HOME\\bin\\\n[Environment]::SetEnvironmentVariable(\"Path\", [Environment]::GetEnvironmentVariable(\"Path\", \"User\") + \";$HOME\\bin\", \"User\")\nmkdir $HOME\\.privateer\\bin -Force"
+      "commands": "Expand-Archive \"$HOME\\Downloads\\pvtr_Windows_x86_64.zip\" -DestinationPath \"$HOME\\Downloads\\pvtr\" -Force\nmkdir $HOME\\bin -Force\nMove-Item \"$HOME\\Downloads\\pvtr\\pvtr.exe\" $HOME\\bin\\\n[Environment]::SetEnvironmentVariable(\"Path\", [Environment]::GetEnvironmentVariable(\"Path\", \"User\") + \";$HOME\\bin\", \"User\")\nmkdir $HOME\\.privateer\\bin -Force",
+      "fixes": [
+        {
+          "text": "A new PATH only applies to PowerShell windows opened after you set it, so close every PowerShell window and open a new one. If \"pvtr is not recognized\" still appears, check the file is where the steps put it:",
+          "commands": "& \"$HOME\\bin\\pvtr.exe\" version"
+        },
+        {
+          "text": "If that prints a version, only your PATH is missing: run the SetEnvironmentVariable command from the steps above once, then open a new PowerShell window. If it says it cannot find the file, the first three commands did not finish. Check that pvtr_Windows_x86_64.zip is in your Downloads folder and run them again."
+        }
+      ]
     }
   }
 }
