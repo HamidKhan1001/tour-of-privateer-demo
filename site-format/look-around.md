@@ -20,7 +20,7 @@ Run the install script:
 
 ## 2. Is pvtr installed?
 
-pvtr is one binary. Everything else it does, it does through plugins. Check that pvtr is on your path.
+pvtr is one binary. Everything else it does, it does through plugins. Check that pvtr is on your path. If you have not installed it yet, install it first (the steps are on this page), because the next command only works after that.
 
 Run:
 

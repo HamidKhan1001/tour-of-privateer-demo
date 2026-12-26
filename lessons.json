@@ -6,7 +6,7 @@
       "id": "version",
       "title": "Is pvtr installed?",
       "idea": "pvtr is one binary. Everything else it does, it does through plugins.",
-      "text": "Check that pvtr is on your path. If you have not installed it yet, do that first: the install steps are just below, and the next command only works after them.",
+      "text": "Check that pvtr is on your path. If you have not installed it yet, install it first (the steps are on this page), because the next command only works after that.",
       "command": "pvtr version",
       "expected_exit": 0,
       "expected_contains": [],
