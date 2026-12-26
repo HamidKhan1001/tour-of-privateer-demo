@@ -11,7 +11,7 @@ It does not show:
 - **Real beginners.** Nobody who is new to pvtr has used it yet. Everything about pacing and wording is my guess until someone does.
 - **Execution in the browser.** The new replay box prints output captured from a real run. It does not run anything.
 - **More than one topic.** All lessons are about running plugins with the CLI. The plugin-building topic is only touched by lessons 13 and 14.
-- **Every system.** The main CI run is Linux, I tried it on macOS, and a `windows-latest` job runs PowerShell 7 versions of all 14 lessons. Windows PowerShell 5.1, `cmd` and other Linux distributions are untested.
+- **Every system.** The main CI run is Linux, I tried it on macOS, and a `windows-latest` job runs PowerShell 7 versions of all 15 lessons. Windows PowerShell 5.1, `cmd` and other Linux distributions are untested.
 - **Lessons that need a real token.** CI cannot run a scan with a personal token, so those lessons show the error you get without one, and the site tutorial check uses the temporary token GitHub Actions provides.
 
 ## Fit with the site's Diátaxis plan
