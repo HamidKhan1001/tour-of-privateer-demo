@@ -20,7 +20,7 @@ The site's [restructure notes](https://github.com/privateerproj/site/blob/main/d
 
 - **A tutorial has to work as written.** The notes call `first-run.md` as it stood a page that "fails as written". The checks here run that page and every lesson on a schedule, so "works as written" is tested, not hoped for (D4, D5).
 - **The learner opens a result and reads one control.** Lesson 11 does that with a result file (D5).
-- **Gap pages one at a time, never stubs** (D7). So I stopped at 14 lessons and would add more only on evidence from beginners or maintainers.
+- **Gap pages one at a time, never stubs** (D7). I stopped at 15 lessons. The 15th ("When the tool is the thing that is wrong") was added because a contributor who had just done the install-to-first-result path said that was the part that cost them most, and it is built on a real open issue (pvtr#643). I would add more only on evidence like that, from beginners or maintainers.
 - **Facts verified against source and a real run** (D8). The "Phase 0" table in those notes was built by hand on 2026-11-13. The checks repeat that kind of verification on every change.
 - **`build-a-plugin` becomes a tutorial "only when a bundled sample catalog ships, so the walk is guaranteed to succeed"** (D6). Lessons 13 and 14 use a small bundled catalog (`readme-check/readme-demo.catalog.yaml`) and run end to end in CI. I do not know whether a catalog like that is what you had in mind. **Open:** would it be useful as the sample catalog, or should it be something else?
 

@@ -66,7 +66,7 @@
         "catalogs: [osps-baseline]"
       ],
       "expected_output": "Wrote config.yml with 1 target: github-repo\nNext steps: ...\ntargets:\n  github-repo:\n    plugin: openssf/github-repo\n    policy:\n      catalogs: [osps-baseline]\n      applicability: [maturity-1]\n    vars: {}",
-      "note": "pvtr init never overwrites an existing file unless you pass --force.",
+      "note": "pvtr init never overwrites an existing file unless you pass --force. Messages like this are usually right. Lesson 15 shows one that is not.",
       "needs": "pvtr, and an empty folder to work in. The folder keeps the file it writes.",
       "happened": "pvtr wrote config.yml in the current folder, then cat printed it. The file names one target: a plugin, a catalog to check against, and which requirements apply.",
       "differs": "If config.yml is already there, pvtr stops with \"config.yml already exists; pass --force to overwrite it\" and exits 1.",
@@ -335,6 +335,28 @@
         "command": "Push-Location my-plugin; go build -o ../readmedemo.exe .; Pop-Location; pvtr install --local ./readmedemo.exe; pvtr run -l info; echo \"exit code: $LASTEXITCODE\"\nSelect-String -Path evaluation_results/p/p.yaml -Pattern '(result|message): .+' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique",
         "differs": "On Windows, pvtr install --local keeps the .exe in the plugin's name. It is local/readmedemo.exe, and the plugin line in config.yml must say so, or pvtr reports \"requested plugin that is not installed\"."
       }
+    },
+    {
+      "id": "wrong-message",
+      "title": "When the tool is the thing that is wrong",
+      "idea": "Most error messages are right. Now and then the message is the bug, and the way to tell is to check it against what you can see.",
+      "text": "When pvtr tells you something, trust it first, then check it. pvtr is young and moves fast, so a few of its messages, hints and exit codes have been wrong, and people lost time before they noticed. Here is one that was still wrong when this was checked: pvtr#643. You will give pvtr a plugin record that says version v1, ask it for exactly v1, and read what it says back.",
+      "needs": "pvtr. This makes a small folder called bin with one file in it. Nothing is installed.",
+      "setup": "mkdir bin\ncat > bin/plugins.json <<'EOF'\n{\n  \"plugins\": {\n    \"local/legacy@v1\": {\n      \"name\": \"local/legacy\",\n      \"version\": \"v1\",\n      \"binaryPath\": \"legacy\"\n    }\n  }\n}\nEOF",
+      "command": "pvtr init -b ./bin --plugin local/legacy@v1 -; echo \"exit code: $?\"",
+      "expected_exit": 0,
+      "expected_contains": [
+        "drop @v1",
+        "exit code: 1"
+      ],
+      "expected_output": "Error: invalid --plugin value \"local/legacy@v1\": local/legacy is installed at version v1, not v1; drop @v1\nexit code: 1",
+      "happened": "plugins.json is the list pvtr keeps of what is installed. This record says version v1, and you asked for v1, yet pvtr says it is installed at version v1, not v1. Read it twice and it contradicts itself. Refusing the pin is right (pvtr run strips a leading v before it looks a version up, so v1 could never match). The sentence that explains the refusal is the bug. The advice at the end, drop @v1, is still good.",
+      "differs": "If the message now explains why @v1 cannot be pinned, the bug has been fixed. That is the point of the lesson: run pvtr version, then search the issues at github.com/privateerproj/pvtr for the words in the message before you spend an hour on your own setup. If you get a different error, you probably are not in the folder that holds bin.",
+      "note": "How to tell: say the message back in plain words, look at the thing it describes (here, the file), and if they disagree, search the issues. If nothing is there, write one issue with the exact command and output. The same first run turned up three more: install hints that dropped --hub-url (pvtr#688), config validate exiting 0 on a bad hub-url (pvtr#635), both since fixed, and sudo ./install.sh leaving a root-owned folder in your home (pvtr#701), still open when this was written.",
+      "windows": {
+        "setup": "New-Item -ItemType Directory bin | Out-Null\n@'\n{\n  \"plugins\": {\n    \"local/legacy@v1\": {\n      \"name\": \"local/legacy\",\n      \"version\": \"v1\",\n      \"binaryPath\": \"legacy\"\n    }\n  }\n}\n'@ | Set-Content bin/plugins.json",
+        "command": "pvtr init -b ./bin --plugin local/legacy@v1 -; echo \"exit code: $LASTEXITCODE\""
+      }
     }
   ],
   "parts": [
@@ -373,7 +395,8 @@
         "results-file",
         "verify-plugin",
         "generate-plugin",
-        "run-your-plugin"
+        "run-your-plugin",
+        "wrong-message"
       ]
     }
   ],
