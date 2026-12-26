@@ -6,15 +6,18 @@
       "id": "version",
       "title": "Is pvtr installed?",
       "idea": "pvtr is one binary. Everything else it does, it does through plugins.",
-      "text": "Check that pvtr is on your path.",
+      "text": "Check that pvtr is on your path. If you have not installed it yet, do that first: the install steps are just below, and the next command only works after them.",
       "command": "pvtr version",
       "expected_exit": 0,
       "expected_contains": [],
       "expected_output": "<a version number>",
       "note": "If you installed with the install script you'll see a number such as 0.26.0. A build from source prints 'edge'.",
       "happened": "pvtr printed its own version and nothing more. It did not read any config or use the network.",
-      "differs": "\"command not found\" means pvtr is not on your PATH. Open a new terminal after installing, or follow https://privateerproj.github.io/site/how-to/install/",
-      "windows": {}
+      "differs": "\"command not found\" means pvtr is not installed, or your terminal was opened before you installed it. Use the install steps above, then open a new terminal and run it again. The full guide is https://privateerproj.github.io/site/how-to/install/",
+      "windows": {
+        "differs": "\"pvtr is not recognized\" means pvtr.exe is not installed, or this PowerShell window was opened before you added it to PATH. Use the install steps above, close PowerShell, open a new window and run it again. The full guide is https://privateerproj.github.io/site/how-to/install/"
+      },
+      "needs": "A terminal, and pvtr installed. Not installed yet? Use the install steps under this box, then come back to Run this."
     },
     {
       "id": "info",
@@ -478,5 +481,16 @@
       "hub",
       "The service pvtr asks for plugins: grc.store."
     ]
-  ]
+  ],
+  "install": {
+    "source": "https://privateerproj.github.io/site/how-to/install/",
+    "unix": {
+      "text": "Every lesson needs the pvtr program on your computer, and it is not there until you install it. Run the official install script below. It downloads the latest release, checks its checksum and adds pvtr to your PATH. Run it as yourself, without sudo. When it finishes, close the terminal and open a new one, then carry on with Run this. On a Mac you can use Homebrew instead of the script: brew install privateerproj/tap/pvtr",
+      "commands": "/bin/bash -c \"$(curl -sSL https://raw.githubusercontent.com/privateerproj/pvtr/main/install.sh)\""
+    },
+    "windows": {
+      "text": "Every lesson needs pvtr.exe on your computer, and it is not there until you install it. The install script does not run in PowerShell, so use the release ZIP. Download pvtr_Windows_x86_64.zip from github.com/privateerproj/pvtr/releases into your Downloads folder, then run the commands below in PowerShell. Close PowerShell and open a new window when they finish, so the new PATH applies.",
+      "commands": "Expand-Archive \"$HOME\\Downloads\\pvtr_Windows_x86_64.zip\" -DestinationPath \"$HOME\\Downloads\\pvtr\" -Force\nmkdir $HOME\\bin -Force\nMove-Item \"$HOME\\Downloads\\pvtr\\pvtr.exe\" $HOME\\bin\\\n[Environment]::SetEnvironmentVariable(\"Path\", [Environment]::GetEnvironmentVariable(\"Path\", \"User\") + \";$HOME\\bin\", \"User\")\nmkdir $HOME\\.privateer\\bin -Force"
+    }
+  }
 }

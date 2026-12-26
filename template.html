@@ -377,7 +377,7 @@ function overview() {
   return `<section class="hero"><div class="copy">
       <div class="eyebrow">Prototype for the LFX Mentorship: Tutorial Platform</div>
       <h1>Learn <span class="mono" style="font-weight:500">pvtr</span> by running it</h1>
-      <p class="lead">${words(L.length)[0].toUpperCase() + words(L.length).slice(1)} short lessons, from a first command to a plugin of your own. You run each command in your own terminal, and every command here is checked against the real pvtr every day.</p>
+      <p class="lead">${words(L.length)[0].toUpperCase() + words(L.length).slice(1)} short lessons, from a first command to a plugin of your own. You run each command in your own terminal, and every command here is checked against the real pvtr every day. You need pvtr installed first, and lesson 1 shows how.</p>
       <div class="cta"><a class="btn" href="#lesson/${L[0].id}">Start lesson 1 ${ic('arrowR')}</a><a class="btn ghost" href="#evidence">${ic('shield')}See the checks</a></div></div>
     <div class="chartbox">${routeChart()}</div></section>
   <div class="quick">${ic('flag')}<div class="grow"><b>In a hurry?</b> Lessons 1, 9 and 10 take you from "is it installed" to a failing check that you then fix. No token needed. You do need Go once, to build a small plugin.</div><div class="steps">${(DATA.quick || []).map((id, i) => `<a class="btn ghost" href="#lesson/${esc(id)}">${byId[id] + 1}. ${esc({version:'Is pvtr installed?', 'readme-fail':'A failing check', 'readme-pass':'Fix it and pass'}[id] || L[byId[id]].title)}</a>`).join('')}</div></div>
@@ -520,6 +520,10 @@ function bindReplay(l) {
   $i.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && l.command.indexOf('\n') < 0) { e.preventDefault(); run(); } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } };
 }
 
+function installBox() {
+  const v = DATA.install[OS === 'win' ? 'windows' : 'unix'];
+  return `<div class="label">${ic('terminal')}Install pvtr first (skip if "pvtr version" already works)</div><p>${esc(v.text)}</p>${termBlock('terminal', withPrompts(v.commands), 'i')}<p class="muted">These are the steps from the official <a href="${esc(DATA.install.source)}">install guide</a>. If something here differs from it, trust the guide and tell me.</p>`;
+}
 function lesson(n) {
   const seen = new Set(), base = L[n], l = variant(base), pi = partOf(l.id), prev = L[n - 1], next = L[n + 1];
   const strip = L.map((x, i) => `${i ? '<span class="sep"></span>' : ''}<a href="#lesson/${esc(x.id)}" class="${state(x.id)} ${i === n ? 'cur' : ''}" ${i === n ? 'aria-current="step"' : ''} title="${esc(x.title)}">${i + 1}</a>`).join('');
@@ -529,6 +533,7 @@ function lesson(n) {
   <p class="lead">${gl(l.idea, seen)}</p>
   <p>${gl(l.text, seen)}</p>
   ${l.needs ? `<div class="box">${ic('list')}<span><b>Before you start</b>${gl(l.needs, seen)}</span></div>` : ''}
+  ${n === 0 && DATA.install ? installBox() : ''}
   ${l.before ? `<div class="label">${ic('terminal')}Install the plugin</div>${termBlock('terminal', withPrompts(l.before), 'b')}` : ''}
   ${l.setup ? `<div class="label">${ic('terminal')}First, in an empty folder</div>${termBlock('terminal', withPrompts(l.setup), 's')}` : ''}
   <div class="label">${ic('terminal')}Run this</div>${termBlock('terminal', withPrompts(l.command), 'c')}

@@ -49,10 +49,10 @@ Python 3 and a `pvtr` binary are enough for most lessons. Lessons run with `HOME
 ## Limits
 
 - It does not run commands in the browser. Each lesson has a replay box that prints output a real run captured, and says so. Learners run the commands in their own terminal.
-- Fourteen lessons on one topic (running plugins with the CLI). It shows the lesson format and the checking, not a finished platform. [DESIGN.md](DESIGN.md) lists the open choices.
+- Fifteen lessons on one topic (running plugins with the CLI). It shows the lesson format and the checking, not a finished platform. [DESIGN.md](DESIGN.md) lists the open choices.
 - Every lesson also has a PowerShell 7 version, run in CI on `windows-latest` (a failure there is shown on the page but does not fail the run yet). Windows PowerShell 5.1 and `cmd` are untested. One difference you will meet: `pvtr install --local` keeps the `.exe` in the plugin's name there.
 - Two lessons need the network (`pvtr info`, installing the scanner). The plugin-building lessons also need Go.
-- Nobody new to `pvtr` has used the Tour yet.
+- The install steps at the top of lesson 1 are copied from the official install guide. CI starts with pvtr already built, so it does not run them on a clean machine. The first beginner who tried the Tour got stuck on lesson 1 because there were no install steps, which is why they are there now.
 - Progress is kept in the browser (`localStorage`) only.
 
 The look follows the Privateer docs site: its colours, its fonts (copied from `static/fonts`, SIL Open Font License, see [fonts/README.md](fonts/README.md)) and its chart grid. The route chart and icons are drawn for this prototype and are not the project's artwork.

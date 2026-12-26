@@ -107,6 +107,14 @@ if not errors and placed != ids:
 for i in data.get("quick", []):
     if i not in known:
         err("quick", f"'{i}' is not a lesson")
+inst = data.get("install")
+if not isinstance(inst, dict):
+    err("install", "add an 'install' object: lesson 1 shows it to people who do not have pvtr yet")
+else:
+    for k in ("unix", "windows"):
+        v = inst.get(k) or {}
+        if not (v.get("text") and v.get("commands")):
+            err("install", f"install.{k} needs 'text' and 'commands'")
 for g in data.get("glossary", []):
     if not (isinstance(g, list) and len(g) == 2 and all(isinstance(x, str) and x for x in g)):
         err("glossary", f"each entry is [word, definition]; got {g!r}")
