@@ -79,6 +79,8 @@ jobs:
           name: results-windows
       - name: Check the lesson file for author mistakes
         run: python3 lessons_check.py
+      - name: Test the demo plugin
+        run: cd readme-check && go test ./...
       - name: Export Look around in the site's format, and check the committed copy is current
         run: python3 export_site.py 1 --out site-format/look-around.md && git diff --exit-code site-format
       - name: Build pvtr from main

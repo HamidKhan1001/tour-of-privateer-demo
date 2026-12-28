@@ -1,7 +1,9 @@
 package reusable_steps
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -18,11 +20,17 @@ func NotImplemented(payload data.Payload) (result gemara.Result, message string,
 }
 
 // ReadmeExists passes when the target folder contains a regular file named
-// README.md, and fails with a message that says how to fix it.
+// README.md. It fails, with a message that says how to fix it, only when it can
+// see that the file is not there. If it cannot look (for example the folder is
+// not readable), it reports Unknown: a missing README is a finding, an
+// unreadable folder is not.
 func ReadmeExists(payload data.Payload) (result gemara.Result, message string, confidence gemara.ConfidenceLevel) {
 	path := filepath.Join(payload.Dir, "README.md")
 	info, err := os.Stat(path)
-	if err != nil || !info.Mode().IsRegular() {
+	switch {
+	case err != nil && !errors.Is(err, fs.ErrNotExist):
+		return gemara.Unknown, fmt.Sprintf("could not check for README.md in %s: %v", payload.Dir, err), gemara.Undetermined
+	case err != nil || !info.Mode().IsRegular():
 		return gemara.Failed, fmt.Sprintf("no README.md in %s. Create one, then run again.", payload.Dir), gemara.High
 	}
 	return gemara.Passed, fmt.Sprintf("found %s", path), gemara.High
