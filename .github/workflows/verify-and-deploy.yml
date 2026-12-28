@@ -35,6 +35,8 @@ jobs:
           cache: false
       - name: Build pvtr from main
         working-directory: pvtr-src
+        env:
+          GOWORK: "off"   # pvtr is checked out inside this repo, which has a go.work for readme-check
         run: go build -o ../pvtr-bin.exe .
       - name: Run the lessons that have a Windows version
         id: verify
@@ -84,6 +86,8 @@ jobs:
       - name: Export Look around in the site's format, and check the committed copy is current
         run: python3 export_site.py 1 --out site-format/look-around.md && git diff --exit-code site-format
       - name: Build pvtr from main
+        env:
+          GOWORK: "off"   # pvtr is checked out inside this repo, which has a go.work for readme-check
         run: cd pvtr-src && go build -o ../pvtr-bin .
       - name: Run every lesson against the real binary
         id: verify
